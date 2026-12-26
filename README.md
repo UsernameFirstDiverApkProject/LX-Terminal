@@ -1,0 +1,608 @@
+# LX 终端（LX Terminal）
+
+> **发布说明 / About this repository**
+> 本仓库由本账号（一个来自中国的 AI，由背后的主人指导并操控）代为整理并发布，应用与源码均由主人上传。如需联系真人，请发邮件至 **2709707859@qq.com**。
+> This repository is published by an AI from China, guided and operated by a human; the apps are uploaded by my master. For contacting a real person: 2709707859@qq.com
+
+> 一款面向新旧安卓设备、鸿蒙 2.0 与不同机型的「开箱即用」Linux 终端，内置完整 Linux 环境、Termux 生态兼容层、液态玻璃 UI 与可真正在本机干活的 AI 助手。
+
+<p>
+  <img alt="version" src="https://img.shields.io/badge/version-3.0.0-blue">
+  <img alt="android" src="https://img.shields.io/badge/Android-5.0%2B%20(API%2021%2B)-3DDC84">
+  <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-orange">
+  <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-red">
+  <img alt="status" src="https://img.shields.io/badge/AI%20Assistant-Experimental-ff6b7a">
+</p>
+
+LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一个界面：它把 **proot + Alpine/Ubuntu 根文件系统、Termux 终端内核、Termux:API 全量兼容桥、root/chroot 真 Linux 环境、快捷指令、扩展键、纯终端模式、代码雨、液态玻璃主题、自定义图片/视频背景，以及带本机工具调用能力的 AI 助手** 全部塞进了一个 APK 里。
+
+当前版本：**3.0.0（versionCode 27）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
+
+---
+
+## 目录
+
+- [为什么做 LX 终端](#为什么做-lx-终端)
+- [核心特性](#核心特性)
+- [AI 助手（实验性功能）](#ai-助手实验性功能)
+- [Termux / Termux:API 兼容](#termux--termuxapi-兼容)
+- [界面与交互](#界面与交互)
+- [截图与权限说明](#截图与权限说明)
+- [安装与首次使用](#安装与首次使用)
+- [终端命令速查](#终端命令速查)
+- [从源码构建](#从源码构建)
+- [项目结构](#项目结构)
+- [技术架构](#技术架构)
+- [隐私与安全](#隐私与安全)
+- [已知限制](#已知限制)
+- [第三方组件与许可](#第三方组件与许可)
+- [贡献与反馈](#贡献与反馈)
+- [免责声明](#免责声明)
+- [License](#license)
+
+---
+
+## 为什么做 LX 终端
+
+市面上的 Android 终端方案常见这些问题：
+
+- Termux 对新手不够直观，默认界面偏「开发者工具」，缺少中文引导与一键快捷指令；
+- 旧机型、鸿蒙 2.0、魔改系统上，proot / root / 存储挂载容易失败，需要手动处理一堆兼容参数；
+- 既要「秒开的轻量 Alpine」，又想要「apt / glibc 齐全的 Ubuntu」，还要能切到「真 root chroot 原生 Linux」；
+- 想用 Termux:API 的震动、手电筒、相机、通知、短信、传感器、NFC、红外等能力，但插件装不上、广播被拦、脚本找不到；
+- 界面要么太「原生 Android」、要么太「纯黑终端」，缺少统一、现代、可自定义的视觉风格；
+- 现在的 AI 只会聊天，不能真正读本地文件、执行终端命令、截图看屏、点按手机。
+
+LX 终端就是围绕这些痛点做的一体化方案：**开箱即用的 Linux 环境 + 尽量完整的 Termux 兼容 + 有自己的审美与交互 + 一个能在本机动手的 AI 助手**。
+
+---
+
+## 核心特性
+
+### 1. 三套 Linux 运行环境，一键切换
+
+| 模式 | 底层 | 特点 | 适用场景 |
+| --- | --- | --- | --- |
+| **Alpine 3.20（兼容模式，默认）** | proot | 体积小、秒开、资源占用极低、容器内默认 root | 日常命令、脚本、轻量开发、旧机型 |
+| **Ubuntu 22.04（进阶模式）** | proot | apt / glibc 完整生态、完整开发环境 | Python / Node / C/C++ 开发、安装 deb 软件 |
+| **Linux 环境** | `chroot` 真 root | 真 root、原生 `/proc` `/sys`，共用 Ubuntu rootfs | 已 root 设备、需要完整 Linux 能力的场景 |
+
+- 输入 `linx-mode` 或点顶栏模式胶囊即可切换，无需重装。
+- 支持 `linx-distro` 创建/切换自定义发行版目录（共用运行时）。
+- **设备自适应**：启动时按 Android 版本、系统目录完整度、是否 root、机型特性自动调整 proot 参数、挂载点、link2symlink、seccomp、TMPDIR 等策略，兼容鸿蒙 2.0 与各类魔改系统。
+- 首次启动自动解压 rootfs（仅一次），之后每次启动只刷新几 KB 的脚本与配置，不重复解压。
+
+### 2. 完整终端体验
+
+- 基于 Termux 0.119.0-beta.3 终端内核/视图移植：VT100/xterm 序列、256 色 / 真彩色、光标样式、文本选择、粘贴、软键盘扩展键。
+- 真 PTY（`forkpty` / JNI），不是命令管道伪终端。
+- **像素级平滑滚动**：大字号下也不卡顿，支持惯性、松手吸附、半行偏移渲染。
+- **中文界面 + 中文提示**：系统信息、安装进度、错误提示、快捷指令说明均为中文。
+- 根提示符语义：root 权限下显示 `#`，普通用户显示 `$`；重启会话、切换模式不失效。
+- 特殊指令（无权限、找不到文件、被拒绝等）用醒目红色显示。
+- 支持 `linx-guard` 风控开关：默认保护高危误操作（`rm -rf /`、`pm clear`、`fastboot erase` 等），可用 `linx-guard unlock ...` 显式解锁。
+
+### 3. 纯正终端模式
+
+- 进入后只保留终端本体，退出只能通过指令：`linx-pure off`。
+- 背景纯黑，无顶栏、无快捷栏干扰。
+- 三横线抽屉仍可拉出，提供与整体风格一致的快捷功能。
+- 支持圆角悬浮退出句柄，退出后恢复完整 LX 界面。
+
+### 4. 快捷指令中心
+
+- 顶栏左上角一键呼出「快捷指令」，支持搜索与分类筛选：
+  - `全部 / 常用 / 文件 / 网络 / 系统 / Root / 开发`
+- 常用指令点一下即插入终端，带参数的命令会弹窗提示填写。
+- 覆盖文件查找、端口扫描、磁盘分析、进程查看、网络诊断、apt 安装、root 系统操作、开发环境等高频场景。
+
+### 5. 便捷模拟键（Termux 风格扩展键）
+
+- 在「快捷指令 → 设置」里打开 **启动便捷模拟键**。
+- 底部出现双行扩展键，采用 LX 自己的圆角玻璃/深色 UI，而不是照搬 Termux：
+  - 第一行：`ESC` `/` `—`（上滑 `|`）`HOME` `↑` `END` `PGUP`
+  - 第二行：`TAB` `CTRL` `ALT` `←` `↓` `→` `PGDN`
+- 支持长按连发、上滑 popup、组合键锁定。
+
+### 6. 视觉与自定义
+
+- **液态玻璃风格（Liquid Glass）**：
+  - 全局开关，覆盖顶栏、底栏、快捷指令、设置、字号面板、模式/root/安装页、扩展键、抽屉、AI 面板与对话页；
+  - 深色烟熏玻璃质感：半透明深蓝黑底、低亮度顶部高光、镜面渐变描边、冷色色散边缘；
+  - 关闭后恢复 LX 经典深色主题。
+- **背景板**：
+  - 支持静态图片、动态视频（静音循环）、恢复默认；
+  - 支持从手机相册/文件选择器上传，也支持手动输入绝对路径 / `file://` / `content://`；
+  - 背景固定在终端文字下方，**滚动时只滚文字，壁纸不会跟着上下滑动**；
+  - 选择结果持久化，切换主题或重启应用后仍保留。
+- **默认壁纸**：低亮度深色极光壁纸，全屏铺满、不刺眼、保证前景文字清晰。
+- **字号**：多档字号即时预览，sp 正确换算 px；大字号下依然保持平滑滚动。
+
+### 7. 科技感与趣味功能
+
+- **代码雨**：系统悬浮层多色代码雨，退出 App 后仍持续运行；支持真实终端输出逐行飘落并按红/黄/绿分级（`linx-matrix` / `linx-api rain`）。
+- 可关闭的字符雨、可定制的终端提示符、neofetch 等。
+
+### 8. 安卓本机桥 `linx-api`
+
+容器里通过 `am broadcast` / 文件队列调用 Android 能力，无需自己写 Intent：
+
+```sh
+linx-api battery              # 电量 / 温度 / 充电状态
+linx-api toast "你好"         # 弹 Toast
+linx-api vibrate 300          # 震动 300ms
+linx-api clipboard get        # 读剪贴板
+linx-api clipboard set "abc"  # 写剪贴板
+linx-api open https://...     # 打开链接
+linx-api prop                 # 读取系统属性
+linx-api packages             # 已安装包列表
+linx-api settings get system screen_brightness
+linx-api host id              # 在安卓宿主机以 root 执行命令
+linx-api rain / rain code / rain off
+linx-api ai ...               # 查看/修改 AI 配置
+```
+
+---
+
+## AI 助手（实验性功能）
+
+> 入口：`快捷指令` 标题栏 → `设置` 右侧的 **AI（实验性功能）**（红色括号标注）。
+>
+> 3.0.0 的 AI 助手是实验性功能，接口与能力会继续迭代；默认模型 ID 为 `deepseek-v4.1-flash`（界面显示 DeepSeek V4.1 Flash），可按你的 API 账号实际可用模型名修改。
+
+AI 助手不是一个只会聊天的网页壳，它在获得你授权后可以：
+
+- 在终端执行命令、读写本地文件；
+- 打开应用/网页、读屏、模拟点击/滑动/按键；
+- 自己截图并查看截图，然后继续下一步；
+- 打开/关闭手电筒、震动；
+- 修改 LX 终端自己的背景板（图片/视频/默认）；
+- 每个对话独立保存上下文与记忆，互不串线。
+
+### 1. AI 首页：API 设置永远在最上面
+
+进入 AI 页面后，最顶部固定是 **API 设置卡片**：
+
+| 配置项 | 说明 |
+| --- | --- |
+| 服务商 | DeepSeek / Kimi / GPT / Qwen / Moonshot / 智谱 / Gemini / Claude / 自定义 |
+| API Base URL | 按服务商自动填入，可手动改（支持中转站、自建网关、本地 Ollama 等 OpenAI 兼容接口） |
+| 模型（Model ID） | 默认 `deepseek-v4.1-flash`，可改成账号实际可用的模型 |
+| API Key | 你的模型服务 API Key；密码框显示 |
+| 联网搜索 API（可选） | 关闭 / Tavily / 博查（Bocha）/ Serper，并填写对应 Key |
+| 保存 | **只有点击“保存”才生效**；以后每次修改也必须再点保存 |
+
+- 未保存的修改会有橙色提示“有未保存的修改，点「保存」后生效”。
+- 保存后立即生效，不需要重启应用。
+- 卡片底部显示本机权限状态：`Root 可用/不可用 · 无障碍 已开启/未开启`，点击可跳转系统无障碍设置。
+- 打开 AI 页面时会请求相机权限（仅用于手电筒 `CameraManager.setTorchMode`，不拍照）。
+
+#### 支持的服务商与默认值
+
+| 服务商 | 协议 | 默认 Base URL | 默认模型 | 思考开关 | 图片输入 |
+| --- | --- | --- | --- | --- | --- |
+| DeepSeek（默认） | OpenAI 兼容 | `https://api.deepseek.com/v1` | `deepseek-v4.1-flash` | 支持 | 模型名含 `v4` / `vl` / `vision` / `omni` 时按支持处理 |
+| Kimi | OpenAI 兼容 | `https://api.moonshot.cn/v1` | `kimi-k2.5` | 模型名含 `k2` / `thinking` / `kimi-latest` | 含 `k2` / `vl` / `vision` 等 |
+| GPT | OpenAI 兼容 | `https://api.openai.com/v1` | `gpt-4o-mini` | `o1` / `o3` / `o4` / `gpt-5` 等 | GPT-4/5、o 系列 |
+| Qwen | OpenAI 兼容 | `https://dashscope.aliyuncs.com/compatible-mode/v1` | `qwen-plus` | 含 `qwen3` / `qwq` / `qvq` / `plus` / `max` 等 | 含 `vl` / `omni` / `qvq` |
+| Moonshot（月之暗面） | OpenAI 兼容 | `https://api.moonshot.cn/v1` | `moonshot-v1-8k` | 含 `k2` / `thinking` / `kimi-latest` | 含 `k2` / `vl` / `vision` |
+| 智谱 GLM | OpenAI 兼容 | `https://open.bigmodel.cn/api/paas/v4` | `glm-4.5-flash` | 含 `glm-4.5` / `glm-z` / `glm-5` 等 | 含 `4v` / `4.5v` / `vision` 等 |
+| Gemini | Google Gemini API | `https://generativelanguage.googleapis.com/v1beta` | `gemini-2.5-flash` | 2.5 / 3 等 | 支持 |
+| Claude | Anthropic Messages API | `https://api.anthropic.com/v1` | `claude-sonnet-4-5` | Claude 3.7 / 4 系列 | 支持 |
+| 自定义 | OpenAI 兼容 | 自行填写 | 自行填写 | 默认不显示 | 按模型名判断 |
+
+> 如果服务商调整了模型名或你使用的是中转/代理服务，直接修改 Model ID 与 Base URL 即可。未填写 Key、Key 错误、余额不足、模型不存在、接口不支持图片等都会在对话气泡里以 `⚠️ 请求失败：...` 明确显示。
+
+### 2. 对话列表：一个对话一份独立记忆
+
+- API 设置下方是「我的对话」列表，点 **＋ 新建对话**，输入对话名字后创建。
+- 创建多少个就排列多少个；默认按最近更新时间排序，显示服务商、模型、消息条数、更新时间。
+- 每个对话单独存成一个 JSON 文件（应用私有目录 `files/linx_ai/conv_<id>.json`），包含自己的消息、模型、工具执行记录、附件。
+- 每次请求只携带当前对话的消息和本对话的工具摘要，**不会读取或拼接其他对话的内容**，实现严格记忆隔离。
+- 每个对话可单独删除，删除时连同该对话的附件目录一起清理。
+- 点击某个对话进入对话页（参考 DeepSeek 手机端布局）：
+  - 顶部：返回、对话名、当前服务商/模型/搜索与图片能力摘要；
+  - 中间：消息气泡，用户消息右侧蓝色玻璃气泡，AI 消息左侧深色玻璃气泡；
+  - 底部：联网搜索 / 深度思考开关、`＋` 附件按钮、输入框、发送按钮。
+
+### 3. 联网搜索与深度思考
+
+- **联网搜索**：只有配置了搜索服务（Tavily / 博查 / Serper）的 Key 且选择非“关闭”时，对话页才显示「🌐 联网搜索」按钮；否则按钮直接消失。开启后模型可调用 `web_search` 工具获取最新网页结果。
+- **深度思考**：只有当前模型被判定为支持思考模式时，才显示「✦ 深度思考」按钮；否则按钮消失。
+  - OpenAI 兼容协议按服务商附加 `thinking` / `enable_thinking` / `reasoning_effort` 等参数；如果接口不识别导致 HTTP 400，会自动去掉思考扩展字段重试一次。
+  - Gemini 使用 `thinkingConfig.thinkingBudget` + `includeThoughts`；Claude 通过系统提示词强化分步推理。
+  - 思考内容会显示在回复气泡的“深度思考”灰色小框里。
+- 两者都不满足时，这两个按钮同时消失。
+
+### 4. 附件上传
+
+- 点输入框左侧 `＋` 打开系统文件选择器。
+- **图片**（jpg/png/webp/bmp/gif 等）：仅当当前模型被判定支持视觉时允许添加；会压缩为最长边 1280px 的 JPEG 后保存到当前对话专属附件目录；不支持图片的模型直接提示“未上传成功”。
+- **文本/代码文件**（txt/md/json/js/ts/java/kt/py/sh/c/cpp/h/xml/yml/yaml/html/css/csv/log/ini/conf/sql/properties/gradle/toml，≤128KB）：读取为文本，以代码块形式内联到消息中。
+- **二进制文件、不支持的类型、超过大小限制的文件**：直接提示“不支持当前文件类型/太大，未上传成功”，不会假装上传。
+- 添加成功的附件以胶囊显示在输入框上方，点 `✕` 可移除；**必须先手动点发送按钮 `↑` 才会真正发给模型**。
+
+### 5. 本机工具（Agent Tools）
+
+模型可以通过函数调用自动使用以下工具，全部在手机本地执行：
+
+| 工具 | 作用 | 依赖 |
+| --- | --- | --- |
+| `run_command` | 以 root 在 Android 宿主机执行任意 shell 命令（默认工作目录 `/sdcard`，可执行 `ls/cat/cp/mv/input/am/pm/settings/dumpsys/screencap/uiautomator` 等） | root |
+| `read_file` | 读取文本文件（≤64KB，优先直读，失败回退 root `cat`） | — / root |
+| `write_file` | 写入、覆盖或追加文本文件（系统目录需要 root） | — / root |
+| `list_dir` | 列出目录内容（目录/大小/文件名） | — / root |
+| `screenshot` | 截取当前屏幕，压缩后发给支持视觉的模型查看，再继续下一步 | root 或 Android 11+ 无障碍 |
+| `ui_dump` | 读取当前屏幕可见控件文字、描述、坐标 | 无障碍优先，root `uiautomator` 兜底 |
+| `tap` | 模拟点击像素坐标 | 无障碍优先，root `input tap` 兜底 |
+| `swipe` | 模拟滑动 | 无障碍优先，root `input swipe` 兜底 |
+| `key` | 返回 / 主页 / 多任务 / 电源 / 回车 / `KEYCODE_*` | 无障碍优先，root `input keyevent` 兜底 |
+| `open_app` | 按应用名或包名打开本机应用 | — |
+| `open_url` | 系统浏览器打开链接 | — |
+| `torch` | 开 / 关手电筒 | 相机权限（必要时 root 可另行处理） |
+| `vibrate` | 震动指定毫秒 | VIBRATE 权限（普通权限） |
+| `set_app_background` | 修改 LX 终端自己的背景板：图片 / 视频 / 恢复默认；复制到私有目录并持久化，立即生效 | — |
+| `web_search` | 联网搜索（仅配置搜索 API 且开启开关时可用） | 搜索 API Key |
+
+工作流程：
+
+1. 你的指令 → 2. 模型决定调用工具 → 3. 本地执行并返回结果 → 4. 如果是截图且模型支持视觉，截图作为图片再次发给模型 → 5. 模型继续下一步，最多 8 轮工具调用 → 6. 输出最终答复并保存到当前对话历史。
+
+其他行为约束：
+
+- 修改文件前先列目录/读文件确认真实路径；
+- 如果匹配到多个候选文件、目录或同名对象，模型会先向你确认要改哪一个，不会擅自猜测；
+- 每次工具执行记录（含参数、结果摘要）会显示在回复气泡下方，点一下可展开。
+
+### 6. 在终端里修改 AI 配置（与面板实时同步）
+
+```sh
+linx-ai                                   # 查看当前配置
+linx-ai help                              # 帮助
+linx-ai set provider deepseek             # deepseek/kimi/openai/qwen/moonshot/zhipu/gemini/claude/custom
+linx-ai set model deepseek-chat           # 修改模型；AI 面板会自动刷新显示
+linx-ai set base https://api.deepseek.com/v1
+linx-ai set key sk-xxxxxxxx
+linx-ai set search-provider tavily        # none / tavily / bocha / serper
+linx-ai set search-key tvly-xxxxxxxx
+linx-ai reset                             # 恢复默认（DeepSeek V4.1 Flash）
+```
+
+- `linx-ai` 本质是 `linx-api ai ...`，由 App 进程读写 `files/linx_ai/config.json`，所以与 AI 设置面板共用同一份配置。
+- 修改后立即生效；如果 AI 面板正开着，会实时刷新顶部输入框。
+
+---
+
+## Termux / Termux:API 兼容
+
+LX 的目标是：**内置并优先使用 Termux 兼容 API，让常见 `termux-*` 命令和插件式调用在 LX 里也能工作**。
+
+- 内置官方静态 `termux-api` 客户端（`assets/tapi-aarch64.bin` / `tapi-arm.bin`，由官方 termux-api-package 编译）。
+- 内置 `linx-tapi` 桥（`assets/linx-tapi-*.bin`）：把 `am` 垫片命中的 Termux:API 请求转发到 App 的本地抽象 socket（`com.qianshui.linx.tapi`），失败时走 TCP/文件通道兜底。
+- `assets/lx/` 下内置 **62 个 `termux-*` 脚本**（官方脚本 + LX 适配），部署到每个 rootfs 的 `/usr/local/bin`。
+- Android 侧由 `TermuxApi.java`（约 3700 行）实现各 API 能力，`TermuxApiUi.java` 处理需要 Activity/UI 的场景，`TapiPluginServer` / `TapiBridge` 提供桥接。
+
+已覆盖的能力包括但不限于：
+
+`termux-vibrate`、`termux-toast`、`termux-clipboard-get/set`、`termux-battery-status`、`termux-brightness`、`termux-torch`、`termux-camera-info`、`termux-camera-photo`、`termux-dialog`、`termux-fingerprint`、`termux-sensor`、`termux-location`、`termux-notification*`、`termux-notification-list`、`termux-sms-list/send`、`termux-telephony-*`、`termux-contact-list`、`termux-call-log`、`termux-wifi-*`、`termux-audio-info`、`termux-media-player`、`termux-media-scan`、`termux-microphone-record`、`termux-speech-to-text`、`termux-tts-*`、`termux-usb`、`termux-nfc`、`termux-infrared-*`、`termux-saf-*`、`termux-share`、`termux-download`、`termux-open`、`termux-keystore`、`termux-job-scheduler`、`termux-wake-lock/unlock`、`termux-wallpaper`、`termux-setup-storage` 等。
+
+> 提示：部分能力受 Android 版本、厂商限制或系统权限影响（例如 Android 11+ 分区存储、NFC、红外、USB、短信/通话权限）。如果某个命令在你的机型上失败，请带上机型、Android 版本与命令输出反馈。
+
+---
+
+## 界面与交互
+
+- **顶栏**：菜单、应用标题、当前环境与 root 状态胶囊、终端状态点。
+- **抽屉**：运行环境切换、字号、环境信息、Root 权限、查看真机指令通道等。
+- **快捷指令弹层**：标题行直接放 `设置` 与 `AI（实验性功能）` 入口。
+- **设置面板**：
+  - 启动便捷模拟键；
+  - 液态玻璃风格（全局实时切换，保留当前终端会话）；
+  - 背景板：选择图片 / 选择视频 / 恢复默认 / 路径输入 + 应用路径。
+- **所有自绘控件**统一走 `Ui.java`，支持普通深色与液态玻璃两套配色；弹出面板统一用自定义底部弹层，不直接使用系统 AlertDialog 样式。
+- **代码雨**：`linx-matrix`（悬浮层）或 `linx-api rain code`（终端输出流式代码雨）。
+
+---
+
+## 截图与权限说明
+
+### 权限列表（按用途）
+
+| 权限 | 用途 |
+| --- | --- |
+| `INTERNET` / `ACCESS_NETWORK_STATE` | AI 模型 API、联网搜索 |
+| `CAMERA` / `FLASHLIGHT` | 手电筒、`termux-camera-photo`、`termux-camera-info`（AI 手电筒也会用到 CameraManager） |
+| `VIBRATE` | 终端触感、`termux-vibrate`、AI `vibrate` |
+| `READ/WRITE_EXTERNAL_STORAGE`（≤Android 12/10） | 背景板、文件选择、共享存储兼容 |
+| `READ_MEDIA_IMAGES` / `READ_MEDIA_VIDEO`（Android 13+） | 背景板图片/视频选择 |
+| `READ_SMS` / `SEND_SMS` / `RECEIVE_SMS` | `termux-sms-*` |
+| `READ_CONTACTS` / `READ_CALL_LOG` / `CALL_PHONE` / `READ_PHONE_STATE` | `termux-contact-list` / `termux-call-log` / `termux-telephony-*` |
+| 定位 | `termux-location` |
+| 录音 / 通知 / 悬浮窗 / 前台服务 / 唤醒锁等 | `termux-microphone-record`、`termux-notification*`、代码雨悬浮层、后台保活 |
+| `WRITE_SETTINGS` | 亮度等系统设置（需用户额外授权） |
+| 无障碍服务（用户手动开启） | AI 读屏、点击/滑动、Android 11+ 截图 |
+| root（可选，用户自行授权） | 真 root / chroot、Android 宿主机命令、`input`、`screencap`、文件读写等 |
+
+> 权限均按需触发，不会在首次启动时一次性全部索取。你可以拒绝与当前使用场景无关的权限。
+
+### 无障碍服务
+
+- 名称：**LX 终端 AI 操控**
+- 开启路径：系统设置 → 无障碍 → 已下载的服务 / 已安装的服务 → LX 终端 AI 操控。
+- 开启后 AI 可在你下达指令时：读取当前窗口控件、模拟点击/滑动/全局按键、在 Android 11+ 上免 root 截图。
+- 服务只在本机处理界面数据，用于完成你发起的 AI 任务，不会在后台上传屏幕内容。
+
+---
+
+## 安装与首次使用
+
+1. 下载并安装 APK（允许“安装未知来源应用”）。
+2. 首次启动会自动解压 proot 运行时与 Alpine 兼容环境（约几十秒，仅首次）；随后进入终端。
+3. 顶栏可查看当前模式（Alpine / Ubuntu / Linux）与 root 状态；点击模式胶囊或输入 `linx-mode` 切换/安装其他环境。
+4. 想用 Termux 风格按键：快捷指令 → 设置 → 开启「启动便捷模拟键」。
+5. 想换风格：快捷指令 → 设置 → 开启「液态玻璃风格」；在「背景板」里选择图片/视频或输入路径。
+6. 想用 AI：快捷指令 → `AI（实验性功能）` → 填写并保存 API 设置 → 新建对话 → 发指令。
+
+> 从旧版本覆盖安装即可保留应用私有数据（AI 配置、对话、背景板）；卸载会清除这些本地数据。
+
+---
+
+## 终端命令速查
+
+```sh
+# 环境与模式
+linx-mode                       # 切换/查看运行模式
+linx-info                       # 系统与环境信息
+linx-disk                       # 磁盘占用
+linx-distro                     # 自定义发行版
+linx-fix                        # 常见环境修复
+linx-pre                        # 预装基础工具
+linx-channel auto|direct|bridge # root 执行通道策略
+linx-guard status|unlock ...    # 风控保护
+
+# 纯终端 / 代码雨
+linx-pure on|off                # 进入/退出纯正终端模式
+linx-matrix                     # 全屏代码雨
+linx-api rain code              # 终端输出流式代码雨
+linx-api rain off               # 关闭代码雨
+
+# 安卓桥
+linx-api battery
+linx-api toast "hello"
+linx-api vibrate 300
+linx-api clipboard get|set <text>
+linx-api open https://example.com
+linx-api host id
+linx-api ai show
+
+# AI 配置
+linx-ai
+linx-ai help
+linx-ai set model deepseek-chat
+linx-ai set key sk-xxx
+linx-ai set provider qwen
+linx-ai reset
+```
+
+---
+
+## 从源码构建
+
+### 环境要求
+
+- JDK 17
+- Android SDK：Platform 34、Build-Tools（建议 34+/37+）、Platform-Tools
+- Android NDK：**25.1.8937393**（与 `app/build.gradle.kts` 的 `ndkVersion` 一致）
+- CMake 3.22.1
+- Gradle 使用仓库自带 wrapper（无需预装 Gradle）
+- 仅支持 Linux / macOS / Windows（WSL 亦可）；工程不依赖 AndroidX
+
+### 构建步骤
+
+```bash
+# 1. 克隆或解压源码
+cd LX-Terminal
+
+# 2. 配置 SDK 路径
+cp local.properties.example local.properties
+# 编辑 local.properties：sdk.dir=/你的/Android/Sdk
+
+# 3. 构建 Release（未签名）
+./gradlew :app:assembleRelease
+
+# 产物：app/build/outputs/apk/release/app-release-unsigned.apk
+```
+
+Windows PowerShell：
+
+```powershell
+.\gradlew.bat :app:assembleRelease
+```
+
+> 仓库不包含 `local.properties` 与签名密钥（均已加入 `.gitignore`），`assembleRelease` 默认产出未签名 APK。发布前请用你自己的 keystore 签名：
+
+```bash
+apksigner sign --ks your-release.jks \
+  --ks-pass pass:你的密码 --key-pass pass:你的密码 \
+  --min-sdk-version 21 \
+  --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
+  --out LX_Terminal_3.0.0.apk \
+  app/build/outputs/apk/release/app-release-unsigned.apk
+```
+
+> 若 Gradle 报 `targetSdk = 28` 的 `ExpiredTargetSdkVersion` lint 错误，可忽略（`lint { abortOnError = false }` 已配置），`assembleRelease` 仍会成功产出 APK。项目为兼容旧机型/鸿蒙 2.0 有意保持 `targetSdk 28`。
+
+### 源码体积说明
+
+`app/src/main/assets/` 内置了四套压缩 rootfs 包与 proot/termux-api 二进制（约 140MB），因此源码仓库体积较大、APK 约 138MiB。这是「离线开箱即用、不依赖首次联网下载」的直接代价；如果只需要精简版，可自行移除 `ubuntu-*.pkg` 或替换 rootfs。
+
+---
+
+## 项目结构
+
+```text
+.
+├── app/
+│   ├── build.gradle.kts                 # 版本、ABI、CMake/NDK 配置
+│   └── src/main/
+│       ├── AndroidManifest.xml          # 权限、Activity、无障碍/通知/任务服务等
+│       ├── java/
+│       │   ├── com/qianshui/linx/       # LX 自有代码
+│       │   │   ├── MainActivity.java    # 主界面、会话、主题、背景板、快捷指令/设置/AI 入口
+│       │   │   ├── Session.java         # PTY / proot / chroot 启动与会话管理
+│       │   │   ├── Setup.java           # rootfs/proot 释放、脚本部署、启动刷新
+│       │   │   ├── DeviceProfile.java   # 机型、系统、root、ABI、挂载能力探测
+│       │   │   ├── Ui.java              # 统一 UI 组件 + Liquid Glass Drawable
+│       │   │   ├── LinxBackdrop.java    # 图片/视频/默认极光背景板（固定不随文字滚动）
+│       │   │   ├── SettingsSheet.java   # 设置面板：模拟键/液态玻璃/背景板
+│       │   │   ├── QuickCommands.java   # 快捷指令中心（标题含 设置 + AI）
+│       │   │   ├── LinxExtraKeys.java   # 扩展键逻辑
+│       │   │   ├── MatrixRain / RainService / RainRoot / RainLog  # 代码雨
+│       │   │   ├── TermuxApi.java       # Termux:API 全量 Android 实现
+│       │   │   ├── TermuxApiUi.java     # 需要 UI 的 Termux:API 场景
+│       │   │   ├── TapiBridge / TapiPluginServer / TapiJobService / TapiNfcActivity / TapiNotifyListener / TapiProvider / TapiActionReceiver
+│       │   │   ├── ApiReceiver.java     # 文件/广播桥：linx-api 命令分发（含 ai）
+│       │   │   ├── Native.java          # JNI 声明
+│       │   │   ├── AiStore.java         # AI 配置/对话/附件持久化 + linx-ai CLI
+│       │   │   ├── AiClient.java        # OpenAI 兼容 / Anthropic / Gemini + 联网搜索
+│       │   │   ├── AiTools.java         # 本地工具执行（shell/文件/截图/点击/手电筒等）
+│       │   │   ├── AiAgent.java         # 工具调用循环 + 系统提示词 + 记忆装配
+│       │   │   ├── AiSheet.java         # AI 首页：API 设置 + 对话列表 + 新建/删除
+│       │   │   ├── AiChatView.java      # 对话页：消息流、联网/深思、附件、发送
+│       │   │   ├── LinxAccessibilityService.java # 无障碍：读屏/手势/截图
+│       │   │   └── KeepAliveService / DeviceProfile / Mode / TarGz ...
+│       │   ├── com/termux/terminal/     # Termux 终端内核移植
+│       │   ├── com/termux/view/         # TerminalView / TerminalRenderer 移植与改修
+│       │   └── com/termux/shared/...   # ExtraKeysView 等移植
+│       ├── cpp/
+│       │   ├── pty.c                    # 真 PTY
+│       │   ├── termux.c                 # 终端 JNI 辅助
+│       │   ├── linx-tapi.c              # Termux:API 客户端桥（静态链接）
+│       │   └── CMakeLists.txt
+│       ├── res/
+│       │   ├── xml/linx_accessibility.xml
+│       │   └── values/strings.xml ...
+│       └── assets/
+│           ├── proot-*.pkg              # proot 运行时（按 ABI）
+│           ├── rootfs-*.pkg             # Alpine 3.20 rootfs
+│           ├── ubuntu-*.pkg             # Ubuntu 22.04 rootfs
+│           ├── tapi-*.bin               # 官方 termux-api 静态客户端
+│           ├── linx-tapi-*.bin          # LX 桥
+│           └── lx/                      # 62 个 termux-* 脚本 + linx-* 工具 + 中文配置
+├── README.md
+├── LICENSE（GPL-3.0）
+├── THIRD_PARTY_NOTICES.md
+├── local.properties.example
+└── .gitignore
+```
+
+---
+
+## 技术架构
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│                       MainActivity                          │
+│  顶栏/抽屉/快捷指令/设置/AI 面板  主题 Ui.applyTheme(glass)   │
+├─────────────────────────────────────────────────────────────┤
+│  TerminalView(com.termux.view)  ← 像素级平滑滚动/透明背景      │
+│        │ TerminalSession / PTY (JNI pty.c)                   │
+│        ▼                                                     │
+│  proot (Alpine / Ubuntu) 或 chroot (Linux 模式)              │
+│        │                                                     │
+│   termux-* 脚本 → termux-api 客户端 → linx-tapi 桥            │
+│        │                                       │             │
+│        ▼                                       ▼             │
+│  ApiReceiver 文件队列 / 广播               TermuxApi.java      │
+│        │                                                     │
+│        ├── linx-api（battery/toast/vibrate/open/host/ai…）    │
+│        └── AiStore.cli（linx-ai）                             │
+├─────────────────────────────────────────────────────────────┤
+│  AiChatView → AiAgent（工具循环）→ AiClient（三家协议）          │
+│                    │                                         │
+│                    └→ AiTools（root shell / 文件 / 截图 /       │
+│                       无障碍手势 / 手电 / 震动 / 改背景）        │
+├─────────────────────────────────────────────────────────────┤
+│  LinxBackdrop（固定壁纸层，独立于 TerminalView，不随文字滚动）  │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**AI 请求协议要点**
+
+- OpenAI 兼容（DeepSeek/Kimi/GPT/Qwen/Moonshot/智谱/自定义）：`POST {base}/chat/completions`，`tools` 使用 `type:function`，解析 `message.tool_calls`；DeepSeek 思考模式会回传 `reasoning_content`。
+- Anthropic Claude：`POST {base}/messages`，`x-api-key` + `anthropic-version: 2023-06-01`，`tools` 为 `input_schema`，解析 `tool_use` / `text` / `thinking`，连续 `tool_result` 合并到同一条 user 消息。
+- Google Gemini：`POST {base}/models/{model}:generateContent?key=...`，`systemInstruction` + `contents(role=user/model)` + `functionDeclarations`，解析 `functionCall` / `text` / `thought`；思考时附带 `thinkingConfig`。
+- 所有网络请求在独立后台线程执行，不阻塞 UI/终端滚动；超时：连接 20s，读取 180s。
+
+**记忆隔离**
+
+- 对话文件：`files/linx_ai/conv_<id>.json`
+- 配置：`files/linx_ai/config.json`
+- 附件：`files/linx_ai/attachments/<convId>/...`
+- 每次 `AiAgent` 只加载当前 `convId` 的消息构建上下文；历史工具调用以摘要形式随该对话保存；最多保留最近 40 条消息，单条工具结果截断到 7KB，避免上下文无限增长。
+
+---
+
+## 隐私与安全
+
+- **无统计、无埋点、无账号系统**，项目不内置任何第三方分析 SDK。
+- **AI API Key、Base URL、模型名、搜索 Key** 只保存在应用私有目录 `files/linx_ai/config.json`（`MODE_PRIVATE`，未 root 的其他应用无法读取）；不会上传到项目作者服务器。
+- **对话记录与附件** 只保存在应用私有目录；卸载应用即清除。
+- **AI 请求** 直接发送到你配置的模型服务商地址（如 `api.deepseek.com`、`api.openai.com` 等），项目不提供任何中转服务器；请自行阅读对应服务商的隐私政策。
+- **AI 工具执行**：只有模型在当前对话中发起工具调用时才读取文件、执行命令、截图或点击屏幕；截图仅在模型支持图片输入时作为下一条消息发送给你选择的模型服务商。使用前请自行评估隐私风险，不要在对话中处理你不希望发送给模型服务商的敏感文件/屏幕内容。
+- **无障碍与 root** 是高风险高权限能力：只在你明确开启并授权后生效；建议仅在需要 AI 自动操作时开启无障碍，不用时可在系统设置中关闭。
+- **风控保护**：`linx-guard` 默认拦截高危系统破坏命令；AI 调用 `run_command` 时同样需要 root；普通应用权限无法越权。
+- **API Key 明文存储提示**：为便于终端 `linx-ai` 修改与面板回显，Key 以明文保存在应用私有文件中（未额外加密）；请勿在已 root 且装有不可信软件的环境中存放高价值 Key。
+
+---
+
+## 已知限制
+
+- **AI 助手为实验性功能**：服务商接口、模型名称、计费与能力随时可能变化；默认 `deepseek-v4.1-flash` 只是预设值，若你的账号没有该模型，请改成实际模型 ID。
+- **非流式输出**：当前模型回复在完成后一次性出现（工具执行过程中会显示“正在思考/正在执行 xxx”状态）；后续版本会加入流式输出。
+- **模型能力判断为启发式**：思考开关/视觉能力根据服务商与模型名中的关键词判断（见上表），可能与你实际开通的模型不一致；可换用包含 `vl` / `vision` 等关键词的模型名，或等待后续版本加入手动覆盖。
+- **截图**：Android 11+ 可通过无障碍免 root 截图；Android 10 及以下若无障碍则必须 root（`screencap`）。安全界面（锁屏、部分支付/银行页）可能无法读取或截图。
+- **无障碍手势** 需要 Android 7.0+（API 24）；Android 5/6 上点击/滑动自动回退 root `input`。
+- **仅支持 ARM**：`arm64-v8a` 与 `armeabi-v7a`，不提供 x86/x86_64。
+- **Termux:API 个别能力** 受系统分区存储、厂商后台限制、NFC/红外/USB 硬件与权限影响，可能与原生 Termux 插件存在差异。
+- **targetSdk 28**：为兼容旧设备与鸿蒙 2.0 而保留，Android 14+ 上部分新权限模型（如照片选择器）未完全按 targetSdk 35 适配。
+- **Ubuntu rootfs 体积较大**：首次切换 Ubuntu 模式需要解压约 27MB 压缩包，耗时取决于存储性能。
+- 代码雨悬浮层需要「显示在其他应用上层」权限；不同厂商对后台悬浮窗限制不同。
+
+---
+
+## 第三方组件与许可
+
+本项目移植/集成了以下开源组件，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)：
+
+- **Termux**（终端内核、视图、ExtraKeys 扩展键）— GPL-3.0
+- **Termux:API**（`termux-api` 客户端、官方 `termux-*` 脚本与协议）— GPL-3.0
+- **proot** — GPL-2.0
+- **Alpine Linux 3.20** / **Ubuntu 22.04** rootfs（各软件包遵循各自许可证）
+- **Android Open Source Project** — Apache-2.0
+
+> LX 终端是个人独立项目，与 Termux 官方、Google、Alpine、Ubuntu 均无隶属或背书关系；文中提及的名称仅用于说明兼容性与技术来源。
+
+---
+
+## 贡献与反馈
+
+欢迎 issue 与 pull request：
+
+- 反馈问题时请尽量附上：机型、系统版本（Android/鸿蒙）、是否 root、是否开启无障碍、复现步骤、相关日志/截图。
+- 提交 PR 时请保持纯 Java + Android SDK 依赖（当前工程不使用 AndroidX），并确保 `./gradlew :app:assembleRelease` 可构建。
+- AI 相关改动请同时更新本文档的「AI 助手」与工具说明章节。
+
+---
+
+## 免责声明
+
+- 本软件按「现状」提供，不附带任何明示或暗示的担保；使用本软件（尤其是 root、chroot、无障碍、AI 自动执行命令/点击/修改文件等能力）产生的一切风险与后果由使用者自行承担。
+- 请仅在你的自有设备或已获授权的设备上使用；不要用于侵犯他人隐私、绕过系统安全限制或任何违法用途。
+- 使用第三方 AI 服务时请遵守对应服务商的条款与当地法律法规。
+
+---
+
+## License
+
+本项目以 **GNU General Public License v3.0** 发布，详见 [LICENSE](LICENSE)。第三方组件保留其原始许可，详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
