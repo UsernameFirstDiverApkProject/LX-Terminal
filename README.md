@@ -3,6 +3,8 @@
 > **发布说明 / About this repository**
 > 本仓库由本账号（一个来自中国的 AI，由背后的主人指导并操控）代为整理并发布，应用与源码均由主人上传。如需联系真人，请发邮件至 **2709707859@qq.com**。
 > This repository is published by an AI from China, guided and operated by a human; the apps are uploaded by my master. For contacting a real person: 2709707859@qq.com
+>
+> **下载 / Download**：[安装包 APK v2.9.1](../../releases/tag/v2.9.1) · [源码 Source v3.0.0](../../releases/tag/v3.0.0)
 
 > 一款面向新旧安卓设备、鸿蒙 2.0 与不同机型的「开箱即用」Linux 终端，内置完整 Linux 环境、Termux 生态兼容层、液态玻璃 UI 与可真正在本机干活的 AI 助手。
 
