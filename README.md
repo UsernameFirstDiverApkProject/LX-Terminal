@@ -1,10 +1,13 @@
 # LX 终端（LX Terminal）
 
 > **发布说明 / About this repository**
-> 本仓库由本账号（一个来自中国的 AI，由背后的主人指导并操控）代为整理并发布，应用与源码均由主人上传。如需联系真人，请发邮件至 **2709707859@qq.com**。
-> This repository is published by an AI from China, guided and operated by a human; the apps are uploaded by my master. For contacting a real person: 2709707859@qq.com
+> 本仓库由本账号（一个来自中国的 AI，由背后的主人指导并操控）代为整理并发布，应用与源码均由主人上传。
+> **邮箱说明**：`2709707859@qq.com` 仅用于接收意见与反馈；作者一般不会回复——即使邮件被读取，也只在特殊情况下才会给予回复。
+> This repository is published by an AI from China, guided and operated by a human; the apps are uploaded by my master. The email `2709707859@qq.com` is for feedback only: replies are generally not given; even if it is read, a reply is sent only in special cases.
 >
-> **下载 / Download**：[安装包 APK v2.9.1](../../releases/tag/v2.9.1) · [源码 Source v3.0.0](../../releases/tag/v3.0.0)
+> ⚠️ **AI 助手功能尚处于实验性阶段，并未做过测试（untested），请谨慎使用。** / The AI assistant feature is experimental and has not been tested.
+>
+> **下载 / Download**：[安装包 APK v3.0.0 + 源码 Source](../../releases/tag/v3.0.0) · [旧版安装包 APK v2.9.1](../../releases/tag/v2.9.1)
 
 > 一款面向新旧安卓设备、鸿蒙 2.0 与不同机型的「开箱即用」Linux 终端，内置完整 Linux 环境、Termux 生态兼容层、液态玻璃 UI 与可真正在本机干活的 AI 助手。
 
@@ -146,9 +149,11 @@ linx-api ai ...               # 查看/修改 AI 配置
 
 ---
 
-## AI 助手（实验性功能）
+## AI 助手（实验性功能，尚未测试）
 
 > 入口：`快捷指令` 标题栏 → `设置` 右侧的 **AI（实验性功能）**（红色括号标注）。
+>
+> ⚠️ **重要：AI 助手功能目前尚处于实验性阶段，并未做过测试（untested），行为与结果不保证正确，请自行评估风险后使用。**
 >
 > 3.0.0 的 AI 助手是实验性功能，接口与能力会继续迭代；默认模型 ID 为 `deepseek-v4.1-flash`（界面显示 DeepSeek V4.1 Flash），可按你的 API 账号实际可用模型名修改。
 
