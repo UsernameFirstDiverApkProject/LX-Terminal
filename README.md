@@ -3,7 +3,7 @@
 > 一款面向新旧安卓设备、鸿蒙 2.0 与不同机型的「开箱即用」Linux 终端，内置完整 Linux 环境、Termux 生态兼容层、液态玻璃 UI 与可真正在本机干活的 AI 助手。
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-3.1.0-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-3.2.0-blue">
   <img alt="android" src="https://img.shields.io/badge/Android-5.0%2B%20(API%2021%2B)-3DDC84">
   <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-orange">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-red">
@@ -12,7 +12,7 @@
 
 LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一个界面：它把 **proot + Alpine/Ubuntu 根文件系统、Termux 终端内核、Termux:API 全量兼容桥、root/chroot 真 Linux 环境、快捷指令、扩展键、纯终端模式、代码雨、液态玻璃主题、自定义图片/视频背景，以及带本机工具调用能力的 AI 助手** 全部塞进了一个 APK 里。
 
-当前版本：**3.1.0（versionCode 28）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
+当前版本：**3.2.0（versionCode 29）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
 
 > **3.1.0 新增**：自研 Linux 运行引擎 **LXE**（AI 界面最底部「启用Linux引擎」开关、「重启引擎」、「导入插件」）、旧引擎提速、GitHub 自动更新检测（更新弹窗自动跟随本 App 的液态玻璃开关）、AI 助手修复（API Key 清洗、401 友好提示、「测试连接」、失败消息「重试这条」）。详见下文「[LX 引擎（3.1.0 新增）](#lx-引擎310-新增)」「[自动更新检测（3.1.0 新增）](#自动更新检测310-新增)」与「[AI 助手修复（3.1.0 新增）](#ai-助手修复310-新增api-key-无效http-401等问题)」。
 >
@@ -27,6 +27,7 @@ LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一
 - [LX 引擎（3.1.0 新增）](#lx-引擎310-新增)
 - [自动更新检测（3.1.0 新增）](#自动更新检测310-新增)
 - [AI 助手修复（3.1.0 新增）](#ai-助手修复310-新增api-key-无效http-401等问题)
+- [3.2.0 新增与修复](#320-新增与修复)
 - [AI 助手（实验性功能）](#ai-助手实验性功能)
 - [Termux / Termux:API 兼容](#termux--termuxapi-兼容)
 - [界面与交互](#界面与交互)
@@ -226,6 +227,28 @@ linx-api ai ...               # 查看/修改 AI 配置
 - **新增「测试连接」按钮**（在「保存」右边）：不要求先保存，直接用输入框里的服务商 / Base URL / Key 发一次最轻量的 `GET /models` 鉴权请求，状态栏会直接显示「连接成功，API Key 有效（返回 N 个模型）」或「API Key 无效或没有权限（HTTP 401）：…」或「连接失败：…」。
 - **401 / 403 / 余额不足的报错变成能照做的中文提示**：原始报错 JSON 保留在前面，后面追加一行提示（例如「API Key 无效或已过期。请回 AI 首页 →「API 设置」重新粘贴完整的 Key……点「保存」后再点这条消息下方的「重试」」）。
 - **失败消息下方新增「↻ 重试这条」按钮**：改好 Key 或网络恢复后，点一下就重发上一条用户消息，不用重新打字、不用重新上传附件。
+
+---
+
+## 3.2.0 新增与修复
+
+> **3.2.0 新增**：默认模型改为 `deepseek-flash`（旧默认值自动迁移）；AI 提示词如实说明「推理走云端 API、工具在本机执行」；未开「深度思考」不再展示/保存模型自带推理；对话达 40 条上限后发消息直接提示「当前对话已不可用，请重新开启对话」；每对话独立的 `mem_<id>.json` 长期记忆（结构参考自家风筝 Kite 的 per-chat memory，代码原创）；AI 每一步执行的指令同步显示到背后终端；对话页右上角「查看执行的指令」可隐藏整个对话、直接进入背后终端页上下翻看，只剩一个「返回」按钮；设置里新增第三档「通透液态玻璃」；新增 6 个 AI 工具（`edit_file` / `find_files` / `web_fetch` / `clipboard` / `device_info` / `list_apps`），工具轮数上限 8 → 16。
+>
+> **借鉴声明**：每对话记忆的存储/淡忘思路与通透玻璃的分层绘制思路，参考了本项目自家的风筝（Kite）；全部为 LX 重新实现的原创代码，详见 `CHANGELOG-3.2.0.md` 与 `THIRD_PARTY_NOTICES.md`。
+
+- **默认模型**：`deepseek-flash`（DeepSeek 官方当前可用 `deepseek-flash` / `deepseek-v4-pro`；旧的 `deepseek-v4.1-flash` 读取时自动迁移）。
+- **云端 API 诚实说明**：系统提示词明确写「你不是本地部署的模型，推理由用户配置的云端 API 完成；工具在本机执行」，并要求 AI 被问到时如实回答。
+- **深度思考**：只有打开「✦ 深度思考」开关时才保存 / 展示 / 回传推理内容。
+- **对话上限**：每个对话最多 40 条消息；达上限后发消息会弹「当前对话已不可用，请重新开启对话」并可一键「重新开启对话」；右上角「＋」可直接新建并切换对话；新对话自动用第一条消息起名。
+- **长期记忆（每对话隔离）**：`files/linx_ai/mem_<对话ID>.json`，记录记忆节点（会随整理变淡、变短、淡忘）与「早期对话纪要」；删除对话一并删除；AI 对话页副标题显示记忆状态。
+  - `seen`（已整理到第几条）/ `pend`（累计字数）/ `folds`（整理次数）/ `sum`（早期纪要）/ `nodes`（`t` 文本、`s` 清晰度、`i` 重要、`age`、`born`）
+  - 累计新增 3600 字整理一次；重要节点衰减慢、普通节点衰减快；最多 40 条，纪要最多 900 字。
+- **AI 执行同步到背后终端**：`TerminalSession.appendDisplayText()`（`com.termux.terminal` 新增公开方法）+ `AiTerminalEcho`，每次工具调用后以青色 `[AI] $ 命令` 的形式把指令和输出显示到当前终端页（只显示，不重跑）。
+- **背后只留终端**：打开 AI 对话页后，背后的顶栏 / 虚拟快捷键 / 底栏自动隐藏（`MainActivity.setAiBehindMode`）。
+- **查看执行的指令**：对话页右上角按钮 → 对话界面整体隐藏，直接看到背后终端里的 AI 指令并可上下滑动，右上角按钮变为「返回」，再点回到对话；系统返回键同样先返回对话。
+- **第三档「通透液态玻璃」**：设置 → 外观 → 新增「通透液态玻璃」开关（需先开「液态玻璃风格」）。底色更薄更透、去掉大片白雾高光，改用外圈镜面细边 + 内圈厚度细边 + 顶缘高光短线 + 淡折射带（`Ui.GlassDrawable.drawClear`）。原有标准液态玻璃保持不变。
+- **新工具**：`edit_file`、`find_files`、`web_fetch`、`clipboard`、`device_info`、`list_apps`（全部在 `AiTools.java` 原创实现）。
+- **其它修复**：同一对话禁止并发 Agent；回到对话页自动刷新后台写入的回复；`HTTP 400` 模型名错误给出中文提示；工具轮数上限 8 → 16。
 
 ---
 
