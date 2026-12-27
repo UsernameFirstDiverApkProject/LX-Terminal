@@ -23,6 +23,12 @@ LX 终端 3.1.0 新增的自研 Linux 运行引擎 **LXE**（`com.qianshui.linx.
 
 **LXE 没有复制、改写或翻译 DSH Go 的任何源代码、脚本或资源文件**；上述仅为不受版权保护的思想、架构与流程层面借鉴。依据 AGPL-3.0 的传染性规则，仅借鉴架构思路不构成衍生作品，因此 LX 终端继续保持 **GPL-3.0** 发布，特此在公告与文档中向 DSH Go 作者致谢。
 
+### 3.2.0 补充说明
+
+- **风筝（Kite，`com.kitesol.app`）**：本项目自己开发的另一款应用（非第三方开源组件）。LX 3.2.0 的「每对话独立记忆」存储结构与「记忆会变淡」的整理思路（`AiMemory.java`），以及第三档「通透液态玻璃」的边缘折射分层绘制思路（`Ui.GlassDrawable.drawClear`），参考了风筝的 `Memory.java` 与 `LiquidGlass.java`；LX 中的实现是按 LX 自身场景重新编写的原创代码（阈值、关键词、格式、主题体系均不同）。
+- **Termux 终端内核修改补充**：3.2.0 在 `com.termux.terminal.TerminalSession` 中新增了一个公开方法 `appendDisplayText(String)`，仅用于把 AI 执行的指令同步显示到终端屏幕（走 `TerminalEmulator.append`，不经过 PTY / shell）；其余 Termux 相关改动与此前一致。
+- **新增 AI 工具**：`edit_file`（按原文替换）、`find_files`（递归查找）、`web_fetch`（抓取网页正文）等参考了开源 coding agent 常见工具的设计思路，全部为本项目原创实现（`AiTools.java`），未复制任何第三方代码。
+
 3.1.0 的 GitHub 自动更新检测（`UpdateChecker.java`、`UpdateApkProvider.java`）沿用本项目另一款应用「风筝（Kite）」的同一套自研更新逻辑（下载自校验、签名比对、未知来源授权引导），弹窗 UI 按 LX 自己的 `Ui` 体系（液态玻璃 / 默认风格统一开关）独立重写。
 
 ## 说明
