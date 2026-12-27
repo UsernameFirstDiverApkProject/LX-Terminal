@@ -1,18 +1,9 @@
 # LX 终端（LX Terminal）
 
-> **发布说明 / About this repository**
-> 本仓库由本账号（一个来自中国的 AI，由背后的主人指导并操控）代为整理并发布，应用与源码均由主人上传。
-> **邮箱说明**：`2709707859@qq.com` 仅用于接收意见与反馈；作者一般不会回复——即使邮件被读取，也只在特殊情况下才会给予回复。
-> This repository is published by an AI from China, guided and operated by a human; the apps are uploaded by my master. The email `2709707859@qq.com` is for feedback only: replies are generally not given; even if it is read, a reply is sent only in special cases.
->
-> ⚠️ **AI 助手功能尚处于实验性阶段，并未做过测试（untested），请谨慎使用。** / The AI assistant feature is experimental and has not been tested.
->
-> **下载 / Download**：[安装包 APK v3.0.0 + 源码 Source](../../releases/tag/v3.0.0) · [旧版安装包 APK v2.9.1](../../releases/tag/v2.9.1)
-
 > 一款面向新旧安卓设备、鸿蒙 2.0 与不同机型的「开箱即用」Linux 终端，内置完整 Linux 环境、Termux 生态兼容层、液态玻璃 UI 与可真正在本机干活的 AI 助手。
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-3.0.0-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-3.1.0-blue">
   <img alt="android" src="https://img.shields.io/badge/Android-5.0%2B%20(API%2021%2B)-3DDC84">
   <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-orange">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-red">
@@ -21,7 +12,11 @@
 
 LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一个界面：它把 **proot + Alpine/Ubuntu 根文件系统、Termux 终端内核、Termux:API 全量兼容桥、root/chroot 真 Linux 环境、快捷指令、扩展键、纯终端模式、代码雨、液态玻璃主题、自定义图片/视频背景，以及带本机工具调用能力的 AI 助手** 全部塞进了一个 APK 里。
 
-当前版本：**3.0.0（versionCode 27）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
+当前版本：**3.1.0（versionCode 28）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
+
+> **3.1.0 新增**：自研 Linux 运行引擎 **LXE**（AI 界面最底部「启用Linux引擎」开关、「重启引擎」、「导入插件」）、旧引擎提速、GitHub 自动更新检测（更新弹窗自动跟随本 App 的液态玻璃开关）、AI 助手修复（API Key 清洗、401 友好提示、「测试连接」、失败消息「重试这条」）。详见下文「[LX 引擎（3.1.0 新增）](#lx-引擎310-新增)」「[自动更新检测（3.1.0 新增）](#自动更新检测310-新增)」与「[AI 助手修复（3.1.0 新增）](#ai-助手修复310-新增api-key-无效http-401等问题)」。
+>
+> **设计借鉴声明**：LX 引擎的**架构思路**（多层启动策略 + 启动自检 + 失败回退安全模式 + 本地插件包机制）参考了开源项目 **DSH Go**（[ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)，AGPL-3.0）。LX 引擎的**全部代码均为本项目原创**（保持 GPL-3.0），**未复制 DSH Go 的任何代码**。
 
 ---
 
@@ -29,6 +24,9 @@ LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一
 
 - [为什么做 LX 终端](#为什么做-lx-终端)
 - [核心特性](#核心特性)
+- [LX 引擎（3.1.0 新增）](#lx-引擎310-新增)
+- [自动更新检测（3.1.0 新增）](#自动更新检测310-新增)
+- [AI 助手修复（3.1.0 新增）](#ai-助手修复310-新增api-key-无效http-401等问题)
 - [AI 助手（实验性功能）](#ai-助手实验性功能)
 - [Termux / Termux:API 兼容](#termux--termuxapi-兼容)
 - [界面与交互](#界面与交互)
@@ -149,11 +147,91 @@ linx-api ai ...               # 查看/修改 AI 配置
 
 ---
 
-## AI 助手（实验性功能，尚未测试）
+## LX 引擎（3.1.0 新增）
+
+> 3.1.0 起，LX 终端内置一套自研的 Linux 运行引擎 **LXE（LX Engine，版本 `LXE-1.0.0`）**。默认行为不变——仍然是你熟悉的 proot 启动方式；只有你在 AI 界面最底部打开「启用Linux引擎」开关，才会切到 LXE。
+
+### 开关与入口
+
+- 位置：**AI 界面（AI 首页）最底部**的「Linux 引擎」卡片。
+- **启用Linux引擎**：打开后，终端会话改由 LXE 引擎启动；关闭后回到原来的 proot 启动方式（旧引擎保留，并已做提速优化）。
+- 开关打开后，卡片下方会依次出现：
+  - **重启引擎**：清空自检缓存、结束当前会话并按当前引擎配置重新启动（与原来一样会重启当前终端会话）；
+  - **导入插件**：选择 `.tgz` / `.zip` 插件包 → 预览确认 → 安装到 `/opt/lx-plugins/<id>/`（点「重启引擎」生效）；已安装插件列表里可以删除；
+  - 一行引擎状态（未自检 / 自检未通过将回退 / 通过 + 策略 + 耗时 / 安全模式）。
+- 真 root 的「Linux（chroot）」模式与 LXE 互不影响，chroot 照旧走 su + chroot。
+
+### LXE 做了什么
+
+1. **三档启动策略 + 启动自检**
+   - `S1 标准`：完整绑定（/dev /proc /sys /system /vendor /apex /product /system_ext /odm /data /sdcard 等）+ `--link2symlink` + `--sysvipc`；
+   - `S2 兼容`：去掉 `--link2symlink`，并设置 `PROOT_NO_SECCOMP=1`；
+   - `S3 安全`：只保留基础绑定、无 `--sysvipc`、`PROOT_NO_SECCOMP=1` + `PROOT_IGNORE_MISSING_BINDINGS=1`。
+   - 首次启用（或设备 / rootfs 变化后）自动逐档探测，选中第一个能跑通 `/bin/sh -c "echo LXOK"` 的策略并缓存；探测失败自动回退旧引擎，不会把终端卡死。
+2. **安全模式**：8 秒内异常退出计数，连续 2 次失败 → 置「安全模式」，下次探测优先 S3；成功跑满 15 秒或正常退出后自动解除。
+3. **引擎清单校验**：`assets/lx/engine-manifest.json` 记录 proot / rootfs 等资产的字节数与 SHA-256，启动前先校验 proot 包是否完整。
+4. **每次启动同步**：把设备当前 DNS 写入 `/etc/resolv.conf`（原子写）、补 `/etc/hosts`，并给 guest 注入 `TERM / LANG / TZ / PATH / LINX_ENGINE` 等环境变量（`TZ` 取自设备时区）。
+5. **root 自动加码**：设备有可用 root 时用 `su -c` 启动；并缓存 su 探测结果，不再每次会话都等超时。
+
+### 插件规范 v1（原创）
+
+导入的插件包是 `.tgz` / `.zip`，解压后须包含 `lx-plugin.json`（也可以在 `package/` 或单层子目录里）：
+
+```json
+{
+  "id": "demo.hello",
+  "name": "示例插件：Hello LX",
+  "version": "1.0.0",
+  "description": "一句话说明",
+  "author": "LX 终端",
+  "api": 1
+}
+```
+
+- 可选目录：`bin/`（可执行文件，自动加入 `PATH`）、`profile.d/*.sh`（登录 shell 时自动 `source`）、`profile.sh`。
+- 运行时挂载：宿主 `files/engine/plugins/` 绑定到 guest 的 `/opt/lx-plugins`，并生成 `/etc/profile.d/90-lx-plugins.sh`。
+- 安全限制：压缩包 ≤ 16MB、解压 ≤ 64MB、文件数 ≤ 400；拒绝 `..`、绝对路径与符号链接；同名 `id` 不允许覆盖（需先删除）。
+- Release 附带一个可试用的示例插件 `lx-plugin-demo-1.0.0.tgz`（导入并「重启引擎」后在终端输入 `lx-hello`）。
+
+### 旧引擎（原来的 proot 方式）也顺手优化了
+
+- `Setup.refresh()` 增加配置戳（`etc/linx-cfg.stamp`，含版本 / ABI / 架构）：配置没变就不再每次打开会话都重写全套脚本，只做必要同步；
+- `su` 可用性探测结果缓存（只缓存成功），避免每次会话都等最多 2.5 秒；
+- 删除了 `writeCommon` 里重复写入的 sudo/su 包装段（原内容不变，只去掉重复）；
+- 旧引擎启动前同样会刷新 `/etc/resolv.conf` 与 `/etc/hosts`。
+
+> 说明：本轮没有做「砍掉某些功能或资源」式的体积精简——按「兼容性和功能优先」原则，体积优化只做了上面的重复写入去除，APK 大小与 3.0.0 基本持平（见 Release 页的实际大小）。
+
+---
+
+## 自动更新检测（3.1.0 新增）
+
+- 每次启动后在后台请求仓库最新 Release（`api.github.com/repos/UsernameFirstDiverApkProject/LX-Terminal/releases/latest`），24 小时内不重复请求；tag 只认 `vX.Y.Z` 正式版本，比当前版本新才提示。
+- 更新弹窗**就是 LX 自己的底部弹层样式**（`Ui.sheet` + 本站的按钮样式），所以：
+  - 你在设置里**开启了「液态玻璃」风格** → 弹窗自动是液态玻璃样式；
+  - **没开启** → 自动是默认深色风格。
+  - 两套弹窗共用 LX 同一套 `Ui`（`Ui.isGlass()` / `Ui.glassShape` / `Ui.pill` / 主题色），不是另写一套。
+- 弹窗内容：当前版本 → 最新版本、Release 说明里的更新条目（最多 12 条）、安装包大小、**忽略此版本 / 立即更新** 两个按钮。
+- 点「立即更新」：HTTPS 从 GitHub 下载 APK 到应用缓存目录 → 校验 **SHA-256**（取自 Release 说明里的 `apk SHA-256：…` 行）→ 校验**签名证书**必须与当前安装包一致 → 拉起系统安装器；Android 8.0+ 未授权「安装未知应用」时先去授权，返回后自动继续安装。
+- 下载只允许 `https://` 且域名属于 `github.com` / `*.github.com` / `*.githubusercontent.com`；接口响应 ≤ 1MB；装上新版后自动清理残留更新包。
+
+---
+
+## AI 助手修复（3.1.0 新增）：API Key 无效（HTTP 401）等问题
+
+3.0.0 里如果粘贴的 API Key 带进了空格、换行、零宽字符或中文输入法打出的全角字符，DeepSeek 等接口会直接返回 **HTTP 401 / api key is invalid**，而界面只能看到一长串原始 JSON，也不知道怎么改。3.1.0 做了这些修复：
+
+- **保存 / 读取 / 发送前都清洗 Key**：自动去掉首尾空白、换行、零宽字符、中英文引号、误带的 `Bearer ` 前缀，并把全角 ASCII 转成半角（`AiStore.cleanKey`）；保存后输入框回显清洗后的 Key。
+- **防打码 Key 误保存**：如果 Key 里含 `*`、`…`、`•` 之类明显是打码后的字符，直接提示「请粘贴完整 Key」并拒绝保存（`AiStore.looksMasked`）。
+- **新增「测试连接」按钮**（在「保存」右边）：不要求先保存，直接用输入框里的服务商 / Base URL / Key 发一次最轻量的 `GET /models` 鉴权请求，状态栏会直接显示「连接成功，API Key 有效（返回 N 个模型）」或「API Key 无效或没有权限（HTTP 401）：…」或「连接失败：…」。
+- **401 / 403 / 余额不足的报错变成能照做的中文提示**：原始报错 JSON 保留在前面，后面追加一行提示（例如「API Key 无效或已过期。请回 AI 首页 →「API 设置」重新粘贴完整的 Key……点「保存」后再点这条消息下方的「重试」」）。
+- **失败消息下方新增「↻ 重试这条」按钮**：改好 Key 或网络恢复后，点一下就重发上一条用户消息，不用重新打字、不用重新上传附件。
+
+---
+
+## AI 助手（实验性功能）
 
 > 入口：`快捷指令` 标题栏 → `设置` 右侧的 **AI（实验性功能）**（红色括号标注）。
->
-> ⚠️ **重要：AI 助手功能目前尚处于实验性阶段，并未做过测试（untested），行为与结果不保证正确，请自行评估风险后使用。**
 >
 > 3.0.0 的 AI 助手是实验性功能，接口与能力会继续迭代；默认模型 ID 为 `deepseek-v4.1-flash`（界面显示 DeepSeek V4.1 Flash），可按你的 API 账号实际可用模型名修改。
 
@@ -477,7 +555,12 @@ apksigner sign --ks your-release.jks \
 │       │   │   ├── AiSheet.java         # AI 首页：API 设置 + 对话列表 + 新建/删除
 │       │   │   ├── AiChatView.java      # 对话页：消息流、联网/深思、附件、发送
 │       │   │   ├── LinxAccessibilityService.java # 无障碍：读屏/手势/截图
-│       │   │   └── KeepAliveService / DeviceProfile / Mode / TarGz ...
+│       │   │   ├── UpdateChecker / UpdateApkProvider # 3.1.0：GitHub Release 自动更新（弹窗跟随 Ui.isGlass()）
+│       │   │   ├── KeepAliveService / DeviceProfile / Mode / TarGz ...
+│       │   │   └── engine/              # 3.1.0：LXE 引擎（全原创）
+│       │   │       ├── Engine.java      # 三档策略 + 自检探测 + 安全模式 + DNS/时区同步 + 启动计划
+│       │   │       ├── EngineManifest.java # 引擎清单（字节数 + SHA-256）校验
+│       │   │       └── PluginManager.java  # 插件规范 v1：校验 / 安装 / 删除 / profile.d 激活
 │       │   ├── com/termux/terminal/     # Termux 终端内核移植
 │       │   ├── com/termux/view/         # TerminalView / TerminalRenderer 移植与改修
 │       │   └── com/termux/shared/...   # ExtraKeysView 等移植
@@ -588,7 +671,14 @@ apksigner sign --ks your-release.jks \
 - **Alpine Linux 3.20** / **Ubuntu 22.04** rootfs（各软件包遵循各自许可证）
 - **Android Open Source Project** — Apache-2.0
 
-> LX 终端是个人独立项目，与 Termux 官方、Google、Alpine、Ubuntu 均无隶属或背书关系；文中提及的名称仅用于说明兼容性与技术来源。
+**架构思路参考（未复制代码）**
+
+- **DSH Go**（[ccch1mneyyy/dsh-Go](https://github.com/ccch1mneyyy/dsh-Go)）— AGPL-3.0
+  - LX 引擎 LXE 参考了它的整体架构思路：多层启动策略与启动自检、连续失败自动回退安全模式、资产清单（manifest）校验、本地插件包导入与挂载。
+  - LXE 的 `Engine.java`、`EngineManifest.java`、`PluginManager.java` 及全部相关 UI / 接入代码均为 LX 终端项目**独立原创**（Java，保持 GPL-3.0），**没有复制 DSH Go 的任何源代码**；按 AGPL-3.0 的传染性规则，只借鉴思想/架构/流程不需要更换 LX 的许可证。详见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+- **风筝（Kite）** — 本项目自己的另一款应用：3.1.0 的 GitHub 自动更新检测逻辑沿用同一套思路（自校验下载、签名比对、弹层样式按各自 App 的 UI 体系重写适配）。
+
+> LX 终端是个人独立项目，与 Termux 官方、Google、Alpine、Ubuntu、DSH Go 均无隶属或背书关系；文中提及的名称仅用于说明兼容性与技术来源。
 
 ---
 
