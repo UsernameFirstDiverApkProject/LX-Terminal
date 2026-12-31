@@ -3,7 +3,7 @@
 > 一款面向新旧安卓设备、鸿蒙 2.0 与不同机型的「开箱即用」Linux 终端，内置完整 Linux 环境、Termux 生态兼容层、液态玻璃 UI 与可真正在本机干活的 AI 助手。
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-4.1.3-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-4.1.4-blue">
   <img alt="android" src="https://img.shields.io/badge/Android-5.0%2B%20(API%2021%2B)-3DDC84">
   <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-orange">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-red">
@@ -12,9 +12,11 @@
 
 LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一个界面：它把 **proot + Alpine/Ubuntu 根文件系统、Termux 终端内核、Termux:API 全量兼容桥、root/chroot 真 Linux 环境、快捷指令、扩展键、纯终端模式、代码雨、液态玻璃主题、自定义图片/视频背景，以及带本机工具调用能力的 AI 助手** 全部塞进了一个 APK 里。
 
-当前版本：**4.1.3（versionCode 41）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
+当前版本：**4.1.4（versionCode 42）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
 
 > **签名说明**：自 3.6.1 起改用 LX 自己的新签名证书（SHA-256 `461728a80af58561435fd1e96ce69cf1c318d1245a306f563f85b4410f410474`，DN `CN=LX Terminal, OU=LX Terminal, O=LX, C=CN`）。3.1.0 ~ 3.6.0 使用旧签名证书，更早的 3.0.0 使用另一张早期证书；3.6.1 无法直接覆盖安装 3.0.0 ~ 3.6.0（系统会提示签名不一致，旧版本内置更新校验也会拒绝），请先备份数据并卸载旧版再安装 3.6.2；3.6.1 及之后的版本沿用新证书，可正常覆盖升级。
+
+> **4.1.4 修复**：**远控连接持久化 + 关闭面板不断开 + 后台/打开其他应用不断 + AI 截图不占本地存储**——新增主控端会话单例 `RemoteSession` 与前台服务 `RemoteSessionService`（WakeLock + WifiLock + 心跳），点「✕」/返回/AI 对话/切后台只隐藏面板、不结束会话，只有手动点「断开」或对方断开才结束；被控端删除关屏自动停止逻辑，Root 模式增加 `RemoteHostService` 前台服务，无 root 录屏服务与 LX远程 1.2.3 同步加锁保活；AI 本机截图改为内存直传（不再写 `cache/ai_shot_*`，并清理旧缓存），新增 `remote_control` 工具支持在 AI 对话中继续远控被控设备。配套 LX远程 1.2.3。完整保留 4.1.3/4.1.2/4.1.1 全部功能。详见下文「[4.1.4 修复](#414-修复远控连接无法保持后台--关闭面板即断开--ai-截图占本地存储)」。
 
 > **4.1.3 修复**：**远程连接确认后主控端闪退 / 秒断**——不是系统杀进程，而是 `RemoteSheet.showLive()` 在 UI 主线程调用 `link.requestSnap()` → `RemoteLink.sendRaw()` 直接写 socket，触发 Android `NetworkOnMainThreadException` 导致主控端闪退，被控端随后重置配对码。现将 `RemoteLink` 改为后台单线程发送队列（主线程只入队），并修复被控端 `OK` 握手回复与画面帧（`A2`）的写入顺序竞态；配套 LX远程 1.2.2。完整保留 4.1.2 与 4.1.1 全部功能。详见下文「[4.1.3 修复](#413-修复远程连接确认后主控端闪退--秒断)」。
 
@@ -49,6 +51,7 @@ LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一
 - [LX 引擎（3.1.0 新增）](#lx-引擎310-新增)
 - [自动更新检测（3.1.0 新增）](#自动更新检测310-新增)
 - [AI 助手修复（3.1.0 新增）](#ai-助手修复310-新增api-key-无效http-401等问题)
+- [4.1.4 修复：远控连接持久化与 AI 截图不落盘](#414-修复远控连接无法保持后台--关闭面板即断开--ai-截图占本地存储)
 - [4.1.3 修复：远程连接确认后主控端闪退](#413-修复远程连接确认后主控端闪退--秒断)
 - [4.1.2 新增与改进](#412-新增与改进)
 - [4.1.1 新增与改进](#411-新增与改进)
@@ -261,6 +264,19 @@ linx-api ai ...               # 查看/修改 AI 配置
 - **新增「测试连接」按钮**（在「保存」右边）：不要求先保存，直接用输入框里的服务商 / Base URL / Key 发一次最轻量的 `GET /models` 鉴权请求，状态栏会直接显示「连接成功，API Key 有效（返回 N 个模型）」或「API Key 无效或没有权限（HTTP 401）：…」或「连接失败：…」。
 - **401 / 403 / 余额不足的报错变成能照做的中文提示**：原始报错 JSON 保留在前面，后面追加一行提示（例如「API Key 无效或已过期。请回 AI 首页 →「API 设置」重新粘贴完整的 Key……点「保存」后再点这条消息下方的「重试」」）。
 - **失败消息下方新增「↻ 重试这条」按钮**：改好 Key 或网络恢复后，点一下就重发上一条用户消息，不用重新打字、不用重新上传附件。
+
+---
+
+## 4.1.4 修复：远控连接无法保持后台 / 关闭面板即断开 / AI 截图占本地存储
+
+完整条目见 [CHANGELOG-4.1.4.md](CHANGELOG-4.1.4.md)。摘要：
+
+- **关闭面板不再断开**：`RemoteSheet` 的「✕」/「‹ 设备」/返回只关闭界面，不再关闭 socket；连接由进程级单例 `RemoteSession` 持有，重新打开远程面板自动回到控制画面；首页显示「已连接」卡片，只有「断开」或被控端断开才结束。
+- **后台/切应用不断连**：`RemoteSessionService` 前台服务（WakeLock + WifiLock + 20 秒 PING 心跳）保持主控端连接；被控端删除关屏自动停止逻辑，Root 模式新增 `RemoteHostService` 前台服务，无 root 的 `RemoteCaptureService` 加锁且不在 `onDestroy` 停止服务；LX远程 1.2.3 同步加固。
+- **AI 截图不落盘**：`screenshot` 在内存里压缩并以 Base64 直接发 API，不写 `cache/ai_shot_*`；Root `screencap -p` 直接读标准输出，旧缓存文件自动清理。
+- **AI 可继续远控**：新增 `remote_control` 工具（status / screenshot / tap / swipe / nav / gesture / shell），关闭远程面板回 AI 对话后仍可操控保持连接的被控设备；远控截图同样只在内存传给 AI，不保存本地。
+- **AI 剪贴板自动清理**：`paste_text` / `clipboard set` 写入前只登记文本哈希；粘贴后立即清理，任务结束与新建/切换/退出对话、回到前台再兜底；清理前核对哈希，只清 AI 自己写入的内容，绝不动用户自己复制的剪贴板；Android 10+ 后台受限时用 root 授权并延迟/回前台补清，解决 iQOO/vivo 清不掉的问题。
+- **版本**：`versionCode 42` / `versionName 4.1.4`；配套 LX远程 1.2.3；包名与签名不变。
 
 ---
 
