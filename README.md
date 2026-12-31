@@ -3,7 +3,7 @@
 > 一款面向新旧安卓设备、鸿蒙 2.0 与不同机型的「开箱即用」Linux 终端，内置完整 Linux 环境、Termux 生态兼容层、液态玻璃 UI 与可真正在本机干活的 AI 助手。
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-4.0.1-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-4.1.1-blue">
   <img alt="android" src="https://img.shields.io/badge/Android-5.0%2B%20(API%2021%2B)-3DDC84">
   <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-orange">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-red">
@@ -12,9 +12,11 @@
 
 LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一个界面：它把 **proot + Alpine/Ubuntu 根文件系统、Termux 终端内核、Termux:API 全量兼容桥、root/chroot 真 Linux 环境、快捷指令、扩展键、纯终端模式、代码雨、液态玻璃主题、自定义图片/视频背景，以及带本机工具调用能力的 AI 助手** 全部塞进了一个 APK 里。
 
-当前版本：**4.0.1（versionCode 38）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
+当前版本：**4.1.1（versionCode 39）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
 
 > **签名说明**：自 3.6.1 起改用 LX 自己的新签名证书（SHA-256 `461728a80af58561435fd1e96ce69cf1c318d1245a306f563f85b4410f410474`，DN `CN=LX Terminal, OU=LX Terminal, O=LX, C=CN`）。3.1.0 ~ 3.6.0 使用旧签名证书，更早的 3.0.0 使用另一张早期证书；3.6.1 无法直接覆盖安装 3.0.0 ~ 3.6.0（系统会提示签名不一致，旧版本内置更新校验也会拒绝），请先备份数据并卸载旧版再安装 3.6.2；3.6.1 及之后的版本沿用新证书，可正常覆盖升级。
+
+> **4.1.1 新增**：**实测「滑迹」手势引擎**——把 4 组真实触摸轨迹（短视频上滑 183ms、后台划掉应用卡片 149ms、桌面翻页 149ms、通讯录慢滑 599ms；含 49/49/49/82ms 起步驻留、实测轨迹曲线、速度与压力特征）做成 `GestureEngine` 档案，接入本机 AI 的 `swipe` 工具（`gesture` 预设 / `style` 轨迹与时长校准）与远程控制链路：LX 终端远程面板新增「短视频上滑 / 划掉后台 / 桌面左滑 / 桌面右滑 / 列表慢滑」快捷按钮（`CMD|GEST|<预设>`），LX 终端被控端与配套 **LX远程 1.2.1** 均支持预设手势；远程触摸与无障碍手势在 Android 8+ 以「按压驻留 + 连续滑动」两段笔画还原起步驻留，Root 模式按实测时长校准 `input swipe`。详见下文「[4.1.1 新增与改进](#411-新增与改进)」。
 
 > **4.0.1 新增**：稳定性与体验优化——更新检测修复 Release 说明中文分块解码乱码、API 限流时网页兜底同样遵守「忽略此版本」、两个检测通道都失败时下次启动会重试；轻量协作终端缓存精简内核资产体积（不再每次 `list` 重复读取资源），远程 `exec` 对超长命令提前提示；版本标识同步为 4.0.1 / 握手版本 4.0.1 / `lx-4.0.1-native-chroot`。详见下文「[4.0.1 新增与改进](#401-新增与改进)」。
 
@@ -43,6 +45,7 @@ LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一
 - [LX 引擎（3.1.0 新增）](#lx-引擎310-新增)
 - [自动更新检测（3.1.0 新增）](#自动更新检测310-新增)
 - [AI 助手修复（3.1.0 新增）](#ai-助手修复310-新增api-key-无效http-401等问题)
+- [4.1.1 新增与改进](#411-新增与改进)
 - [4.0.1 新增与改进](#401-新增与改进)
 - [4.0.0 新增与改进](#400-新增与改进)
 - [3.6.2 新增与改进](#362-新增与改进)
@@ -254,6 +257,36 @@ linx-api ai ...               # 查看/修改 AI 配置
 - **失败消息下方新增「↻ 重试这条」按钮**：改好 Key 或网络恢复后，点一下就重发上一条用户消息，不用重新打字、不用重新上传附件。
 
 ---
+
+## 4.1.1 新增与改进
+
+### 实测「滑迹」手势档案（GestureEngine）
+- 新增 `com.qianshui.linx.gesture.GestureEngine`，数据来自 1080×2340 / Android 11 设备的 4 组真实触摸报告，只保存归一化轨迹、时长、起步驻留与速度特征，不依赖特定机型分辨率与厂商：
+  - `short_video_up` / `short_video_down`（短视频上滑/下滑）：183ms，起步驻留约 49ms，轨迹 686px，平均 3749px/s，峰值 7289px/s；
+  - `recents` / `kill_app`（划掉后台卡片）：149ms，起步驻留约 49ms，轨迹 1024px，平均 6876px/s，峰值 28611px/s；
+  - `desktop_left` / `desktop_right`（桌面左/右翻页）：149ms，起步驻留约 49ms，轨迹 293px，平均 1969px/s，峰值 3815px/s；
+  - `scroll_up` / `scroll_down`（列表/通讯录慢滑）：599ms，起步驻留约 82ms，轨迹 629px，平均 1050px/s，峰值 2993px/s，后段减速并短暂停留。
+- 每个档案内置 11 个实测采样点，按屏幕分辨率映射；支持反向镜像（下滑/右滑/下翻），也支持 `style=short_video/recents/desktop/scroll` 把实测曲线重映射到任意起终点，未指定时长时按位移比例套用实测时长。
+- 远程实时轻扫（时长 ≤ 260ms）会按位移阈值自动套用 149/183ms 实测时长；长距离慢滑保持原有节奏。
+
+### 本机 AI 触摸工具
+- `swipe` 工具新增 `gesture` 预设与 `style` 参数：
+  - `gesture=short_video_up / short_video_down / recents（或 kill_app，划掉后台卡片）/ desktop_left / desktop_right / scroll_up / scroll_down` 直接执行实测滑迹；
+  - 传 `x1/y1/x2/y2` 时可附加 `style` 校准轨迹与时长，不传则保持线性滑动；
+  - 有 LX 无障碍服务时走 `swipePlan`：Android 8+ 使用「按压驻留笔画 + 连续滑动笔画」两段 `GestureDescription` 近似真实起步驻留；低版本或构建失败自动回退单段手势；
+  - 仅 Root 时回退 `input swipe` 起终点 + 实测时长（线性近似），并在工具回执中标注来源与速度参数。
+- 无障碍远程手势新增可选第 4 段 `holdMs`（格式 `时长:点数:点列[:holdMs]`，兼容旧 3 段格式），`LxRemoteService` 同步支持两段驻留笔画。
+
+### 远程控制（LX 终端 ↔ LX 终端 / LX远程 1.2.1）
+- `RemoteLink` 新增 `sendGesture(preset)`，经既有会话 HMAC 通道发送 `CMD|GEST|<preset>`；LX 终端被控端与 LX远程 被控端都能按预设执行。
+- LX 终端远程面板连接后的快捷控制行新增「短视频上滑」「划掉后台」「桌面左滑」「桌面右滑」「列表慢滑」按钮，并记录执行日志；「划掉后台」对应 `recents` 档案（按住最近任务里的应用卡片向上划掉）。
+- 被控端无 Root 模式走无障碍两段笔画；Root 模式用 `input swipe` 起终点 + 实测时长。远程实时触摸 `CMD|TOUCH` 在两个被控端都会自动套用实测轻扫时长。
+- 完整保留 3.6.2 以来的远程安全机制（一次性配对码、连接确认与黑名单、挑战-应答 + 会话 HMAC、失败限流、指令留痕、被控单次有效）；`CMD|GEST` 仅接受内置预设名，不接受任意坐标或脚本。
+- 配套 **LX远程 1.2.1**（versionCode 4）：内置同一份 `GestureEngine`，支持 `CMD|GEST` 与触摸时长校准；其余安全与保活逻辑保持不变。
+
+### 版本同步
+- `versionCode 39` / `versionName 4.1.1`；`RemoteLink` 握手版本 `4.1.1`；`engine-manifest.json` 的 `runtimeVersion` 更新为 `lx-4.1.1-native-chroot`；轻量协作终端内核标识 `lx-mini-4.1.1`。
+- 完整保留 4.0.1 及此前全部功能；无新增第三方依赖；上传源码已剥离全部注释。
 
 ## 4.0.1 新增与改进
 
@@ -629,7 +662,7 @@ AI 助手不是一个只会聊天的网页壳，它在获得你授权后可以�
 | `screenshot` | 截取当前屏幕，压缩后发给支持视觉的模型查看，再继续下一步 | root 或 Android 11+ 无障碍 |
 | `ui_dump` | 读取当前屏幕可见控件文字、描述、坐标 | 无障碍优先，root `uiautomator` 兜底 |
 | `tap` | 模拟点击像素坐标 | 无障碍优先，root `input tap` 兜底 |
-| `swipe` | 模拟滑动 | 无障碍优先，root `input swipe` 兜底 |
+| `swipe` | 模拟滑动：支持 `gesture` 实测滑迹预设（短视频上滑 / 划掉后台卡片 / 桌面翻页 / 列表慢滑）与 `style` 轨迹时长校准 | 无障碍优先（两段驻留笔画），root `input swipe` 兜底 |
 | `key` | 返回 / 主页 / 多任务 / 电源 / 回车 / `KEYCODE_*` | 无障碍优先，root `input keyevent` 兜底 |
 | `open_app` | 按应用名或包名打开本机应用 | — |
 | `open_url` | 系统浏览器打开链接 | — |
