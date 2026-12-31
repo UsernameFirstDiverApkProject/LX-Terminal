@@ -3,7 +3,7 @@
 > 一款面向新旧安卓设备、鸿蒙 2.0 与不同机型的「开箱即用」Linux 终端，内置完整 Linux 环境、Termux 生态兼容层、液态玻璃 UI 与可真正在本机干活的 AI 助手。
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-3.2.0-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-3.3.0-blue">
   <img alt="android" src="https://img.shields.io/badge/Android-5.0%2B%20(API%2021%2B)-3DDC84">
   <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-orange">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-red">
@@ -12,7 +12,9 @@
 
 LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一个界面：它把 **proot + Alpine/Ubuntu 根文件系统、Termux 终端内核、Termux:API 全量兼容桥、root/chroot 真 Linux 环境、快捷指令、扩展键、纯终端模式、代码雨、液态玻璃主题、自定义图片/视频背景，以及带本机工具调用能力的 AI 助手** 全部塞进了一个 APK 里。
 
-当前版本：**3.2.0（versionCode 29）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
+当前版本：**3.3.0（versionCode 30）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
+
+> **3.3.0 新增**：**防火墙**（防格机、防「一次性删除所有文件夹」、防恶意指令 / 脚本；`linx-firewall on|off|status`、`linx-guard unlock I-KNOW-WHAT-IM-DOING` 可开关）；简洁模式（纯终端）更简洁并适配新版本；**横屏适配**（虚拟快捷键右侧竖排、底栏仍在底部、修「没按却显蓝」、逐键核对）；首次启动解压兼容优化（vivo / iQOO / 一加 / Android 11 类机型，失败自动重试 3 次 + 完整性校验 + 重试 / 清除残留并重装）；**横屏单 AI 分屏**（左半 = AI 执行过的指令 / 正在执行的步骤，右半 = 对话框，背景仍是一整张）；模型能力自适应；更新弹窗每次打开都检查（✕ 关闭下次还弹，「忽略此版本」永久不再弹）；**双开 AI**（强制横屏，左右各一个完整对话，各自独立跑 Agent，可同时与 AI 对话并执行指令）。详见下文「[3.3.0 新增与修复](#330-新增与修复)」。
 
 > **3.1.0 新增**：自研 Linux 运行引擎 **LXE**（AI 界面最底部「启用Linux引擎」开关、「重启引擎」、「导入插件」）、旧引擎提速、GitHub 自动更新检测（更新弹窗自动跟随本 App 的液态玻璃开关）、AI 助手修复（API Key 清洗、401 友好提示、「测试连接」、失败消息「重试这条」）。详见下文「[LX 引擎（3.1.0 新增）](#lx-引擎310-新增)」「[自动更新检测（3.1.0 新增）](#自动更新检测310-新增)」与「[AI 助手修复（3.1.0 新增）](#ai-助手修复310-新增api-key-无效http-401等问题)」。
 >
@@ -27,6 +29,7 @@ LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一
 - [LX 引擎（3.1.0 新增）](#lx-引擎310-新增)
 - [自动更新检测（3.1.0 新增）](#自动更新检测310-新增)
 - [AI 助手修复（3.1.0 新增）](#ai-助手修复310-新增api-key-无效http-401等问题)
+- [3.3.0 新增与修复](#330-新增与修复)
 - [3.2.0 新增与修复](#320-新增与修复)
 - [AI 助手（实验性功能）](#ai-助手实验性功能)
 - [Termux / Termux:API 兼容](#termux--termuxapi-兼容)
@@ -227,6 +230,80 @@ linx-api ai ...               # 查看/修改 AI 配置
 - **新增「测试连接」按钮**（在「保存」右边）：不要求先保存，直接用输入框里的服务商 / Base URL / Key 发一次最轻量的 `GET /models` 鉴权请求，状态栏会直接显示「连接成功，API Key 有效（返回 N 个模型）」或「API Key 无效或没有权限（HTTP 401）：…」或「连接失败：…」。
 - **401 / 403 / 余额不足的报错变成能照做的中文提示**：原始报错 JSON 保留在前面，后面追加一行提示（例如「API Key 无效或已过期。请回 AI 首页 →「API 设置」重新粘贴完整的 Key……点「保存」后再点这条消息下方的「重试」」）。
 - **失败消息下方新增「↻ 重试这条」按钮**：改好 Key 或网络恢复后，点一下就重发上一条用户消息，不用重新打字、不用重新上传附件。
+
+---
+
+## 3.3.0 新增与修复
+
+> **3.3.0 新增**：防火墙（防格机 / 防批量删除 / 防恶意脚本，容器内可开关）；简洁模式更简洁 + 适配新版本；横屏适配（虚拟快捷键右侧竖排、底栏在底部、修蓝色假激活、逐键核对）；首次启动解压兼容优化（vivo / iQOO / 一加 / Android 11 类）；横屏单 AI 分屏（左指令右对话、背景整张不拆）；模型能力自适应；更新弹窗「每次打开都查 / ✕ 下次还弹 / 忽略永久生效」；双开 AI（强制横屏，左右各一个完整对话，各自同时跑）。没有引入新第三方代码，详见 `CHANGELOG-3.3.0.md`。
+
+### 防火墙（防格机 / 防一次性删除所有文件夹 / 防恶意指令与恶意脚本）
+
+容器内直接输指令就能开关：
+
+```
+linx-firewall status     # 查看状态（已启用 / 已解除）
+linx-firewall off        # 关闭（解锁）防火墙，放行高危指令
+linx-firewall on         # 重新开启
+linx-guard status | lock | help
+linx-guard unlock I-KNOW-WHAT-IM-DOING    # 解锁（必须带口令）
+```
+
+- **命令垫片**（`/usr/local/bin` 下）：`rm` / `dd` / `chmod` / `chown` / `find` / `sh` / `bash` / `mkfs*` / `mke2fs` / `mkswap` / `wipefs` / `blkdiscard` / `fdisk` / `sfdisk` / `parted` / `shred` / `tune2fs`。拦截：
+  - `rm -r` 作用于 `/`、`/*`、`/data`、`/system`、`/sdcard`、`/storage/emulated/0`、`/data/media/0`、`/etc`、`/usr` 等危险根（含 `cd` 进危险目录再 `rm -rf *`）、`rm --no-preserve-root`；
+  - `dd of=` 指向 `/dev/block/*`（格机刷分区）、`/dev/disk/*`、`/dev/mapper/*`、`/dev/by-name/*`、`/dev/mem`、`/proc/*`、`/sys/*`、`/system/*`、`/data/*`（`/data/local/tmp`、`/data/media/0` 放行）、`/vendor`、`/boot`、`/cache`、`/mnt/*`（`/mnt/sdcard` 放行）；
+  - 一切 `mkfs*` / `mke2fs` / `mkswap` / `wipefs` / `blkdiscard` / `fdisk` / `sfdisk` / `parted` / `shred`；
+  - `find ... -delete` 或 `-exec rm/chmod/chown/dd/mkfs/...` 作用于危险根；
+  - `sh -c "…"` / `bash -c "…"` 和所有 shell 脚本（`sh`/`bash` 垫片 + `/etc/linx-bash-env.sh` 的 `BASH_ENV` 钩子，覆盖 `#!/bin/bash` 脚本）都会先经 `linx-scan-script` 扫描（fork 炸弹、写 `/dev/block`、写系统目录、格式化命令、`rm -rf /` 等），命中红字拦截返回 126。
+  - 普通命令照常：`rm -rf /sdcard/Download/test_dir`、`rm -rf ~/.cache`、`dd of=/dev/null`、`dd of=/sdcard/test.img`、`find /sdcard/Download -name '*.tmp' -delete`、`chmod -R 755 /usr/local/bin`、`echo "hello mkfs"` 全部放行。
+- **Java 侧同规则**：终端里手敲命令按回车时检查（命中改发 Ctrl-C 丢弃该行并红字提示），AI 助手通过 `AiTools.shell()` 执行的本机命令同样过 `Firewall.blockReason()`；两侧共用 `rootfs/etc/linx-guard.state` 状态文件。
+- 老用户升级：配置指纹升到 `3.3.0`，下次打开 App `Setup.refresh` 自动把垫片与 `BASH_ENV` 钩子写到已有 rootfs，无需重装。
+
+### 简洁模式（纯终端）更简洁 + 适配新版本
+
+- 敲 `linx-pure on` 进入（快捷指令「进入简洁模式（纯终端）」），`linx-pure off` 退出。
+- 全屏只剩终端 + 一行精简键位：头部、底栏、右下角 ☰ 手柄全部去掉。
+- 精简键位竖屏一行 11 键（`ESC / TAB CTRL ALT ← ↑ ↓ → PGUP PGDN`）；横屏改为右侧 2 列 5 行竖排。
+- 走 3.3.0 的新布局重建逻辑，横竖屏切换自动重排；玻璃主题 / 配色 / 字号 / 防火墙照常生效。
+
+### 横屏适配（虚拟快捷键右侧竖排 + 底栏 + 蓝色按键修复）
+
+- 横屏：虚拟快捷键默认排**屏幕右侧竖排**（2 列 × 7 行：`ESC TAB / -(|) CTRL / ALT HOME / ↑ END / ← PGUP / ↓ PGDN / →`），底部栏（键盘 / 粘贴 / 复制 / Aa / ⟳）仍在底部横排，终端占左侧。
+- 竖屏：保持原样（快捷键在底部）。
+- **修「没按也显蓝」**：去掉 3.2.0 里把 CTRL / ALT / ESC 文字强设成强调色的代码；每次重载键位（切方向 / 重建 UI）把所有特殊键的激活 / 锁定状态清零，只有真按下才高亮。
+- 逐键核对：`ESC`（Esc）、`TAB`（Tab 补全）、`CTRL` / `ALT`（组合键修饰）、`-`（长按弹 `|`）、`/`、`HOME` / `END`（行首行尾）、`← ↑ ↓ →`（方向键）、`PGUP` / `PGDN`（翻页）。
+
+### 首次启动解压兼容优化（vivo / iQOO / 一加 / Android 11 类机型）
+
+- `TarGz` 重写：PAX 扩展头真正解析（`path` / `linkpath`，长路径不丢名）；符号链接先删后建并用 `Os.lstat` 校验，失败回退 `/system/bin/ln -sf`；硬链接失败退化为复制（复制失败抛错）；`chmod` 失败回退 `setExecutable` 等；`readFully` 读满才算成功；目录 / 文件冲突递归清理；防目录穿越用规范路径前缀判断；兼容以 `/` 结尾的目录条目。
+- `Setup` 安装：解压前检查剩余空间（rootfs 约 240MB / ubuntu 约 120MB / proot 约 32MB），不足给中文原因；解压前清残留；**失败自动重试最多 3 次**（显示「解压失败，正在重试（第 n / 3 次）…」）；解压后完整性校验（rootfs 需 `bin/sh`、`etc`、`usr`、`bin`；proot 需 `usr/bin/proot`）；最终失败红字原因 + 提示（vivo / iQOO / 一加 建议关闭应用压缩 / 后台冻结并保证剩余空间 ≥ 1GB）+「↻ 重试」「清除残留并重装」两个按钮。
+
+### 横屏单 AI 分屏（左指令 / 右对话）
+
+- 横屏打开（或旋到横屏）AI 对话页：**右半屏 = 对话框，左半屏 = 终端**（AI 正在执行的步骤与执行过的指令实时显示在左边）；横屏下「查看执行的指令」按钮隐藏（终端就在旁边）。
+- 竖屏保持原样（整屏对话 + 「查看执行的指令」切到背后终端）。
+- **背景是一整张**：静态图 / 动态壁纸 / 视频背景都按竖屏样式整张铺在左半终端 + 右半对话框底下，右半只用半透明遮罩，不会拆成两块、也不会生成两份背景。
+
+### 模型能力自适应
+
+- 「🌐 联网搜索」只有在配置了搜索服务商 + Key 时才显示，否则隐藏并强制关闭；
+- 「✦ 深度思考」按服务商 + 模型能力（`AiStore.supportsThinking`）判断，不支持就隐藏并强制关闭，不会给不支持的模型硬带思考参数；
+- 视觉（图片）：`AiStore.supportsVision` 不支持的模型不启用读图路径。有就沿用，没有就不沿用。
+
+### 更新弹窗逻辑
+
+- **每次打开 App 都检查**最新 Release（去掉 24 小时冷却）；有新版才弹框，没有新版静默、不提示“已是最新版本”。
+- 点右上角 **✕**（或点遮罩）关闭：不写忽略记录，划掉 App 下次打开还会弹。
+- 点最底部 **「忽略此版本」**：写入永久忽略标记，以后永远不再弹（包括出新版本）。
+
+### 双开 AI（强制横屏，左右各一个完整对话）
+
+- 入口：AI 页「我的对话」右侧 **「⇄ 双开AI」**。
+- 强制横屏后左右各一个完整对话页：顶栏 `‹`（换对话）/ `⇄`（换对话）/ `＋` 新建 / 「查看执行的指令」、消息流、`🌐 联网搜索` / `✦ 深度思考`、`＋` 附件、输入框、`↑` 发送。
+- 每个面板的「查看执行的指令」在自己的面板里切换：按顺序列出该对话执行过的每条指令（名称 / 参数 / 结果），执行中顶部显示状态并每 1.5 秒刷新追加，点「返回」回到该面板的对话。
+- 两个面板必须用不同对话（各自记忆）；`AiAgent` 运行态改为按对话 ID 的集合，**两个对话可同时各自与 AI 对话、同时各自执行指令**。
+- 顶部居中「✕ 退出双开」恢复自由旋转并回到终端。整列终端隐藏时背景下仍是同一整张（静态 / 动态 / 视频），面板半透明遮罩。
+- 与「横屏单 AI」区分：单 AI = 左半终端 + 右半对话；双开 = 左右都是对话页。
 
 ---
 
