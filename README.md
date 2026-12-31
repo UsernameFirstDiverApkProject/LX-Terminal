@@ -3,7 +3,7 @@
 > 一款面向新旧安卓设备、鸿蒙 2.0 与不同机型的「开箱即用」Linux 终端，内置完整 Linux 环境、Termux 生态兼容层、液态玻璃 UI 与可真正在本机干活的 AI 助手。
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-4.1.2-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-4.1.3-blue">
   <img alt="android" src="https://img.shields.io/badge/Android-5.0%2B%20(API%2021%2B)-3DDC84">
   <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-orange">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-red">
@@ -12,9 +12,11 @@
 
 LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一个界面：它把 **proot + Alpine/Ubuntu 根文件系统、Termux 终端内核、Termux:API 全量兼容桥、root/chroot 真 Linux 环境、快捷指令、扩展键、纯终端模式、代码雨、液态玻璃主题、自定义图片/视频背景，以及带本机工具调用能力的 AI 助手** 全部塞进了一个 APK 里。
 
-当前版本：**4.1.2（versionCode 40）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
+当前版本：**4.1.3（versionCode 41）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
 
 > **签名说明**：自 3.6.1 起改用 LX 自己的新签名证书（SHA-256 `461728a80af58561435fd1e96ce69cf1c318d1245a306f563f85b4410f410474`，DN `CN=LX Terminal, OU=LX Terminal, O=LX, C=CN`）。3.1.0 ~ 3.6.0 使用旧签名证书，更早的 3.0.0 使用另一张早期证书；3.6.1 无法直接覆盖安装 3.0.0 ~ 3.6.0（系统会提示签名不一致，旧版本内置更新校验也会拒绝），请先备份数据并卸载旧版再安装 3.6.2；3.6.1 及之后的版本沿用新证书，可正常覆盖升级。
+
+> **4.1.3 修复**：**远程连接确认后主控端闪退 / 秒断**——不是系统杀进程，而是 `RemoteSheet.showLive()` 在 UI 主线程调用 `link.requestSnap()` → `RemoteLink.sendRaw()` 直接写 socket，触发 Android `NetworkOnMainThreadException` 导致主控端闪退，被控端随后重置配对码。现将 `RemoteLink` 改为后台单线程发送队列（主线程只入队），并修复被控端 `OK` 握手回复与画面帧（`A2`）的写入顺序竞态；配套 LX远程 1.2.2。完整保留 4.1.2 与 4.1.1 全部功能。详见下文「[4.1.3 修复](#413-修复远程连接确认后主控端闪退--秒断)」。
 
 > **4.1.2 新增**：**AI 后台保活 + 悬浮窗 + 更快更稳的 swipe / screenshot + `paste_text` 工具**——AI 执行任务期间由前台服务 `AiRuntimeService`（前台通知 + `PARTIAL_WAKE_LOCK`）保活，执行线程脱离对话页面、每步写 `run_*.json` 检查点并在进程被杀重启后恢复；AI 选项新增「开启悬浮窗」开关，退出 LX 后仍可在简洁悬浮窗里和 AI 对话，执行中发消息会取消当前请求、保存“上次执行到哪里/最近命令结果”的 `⏸` 检查点并自动续跑；`screenshot` 优先无障碍直接截屏并自动重试、缩到 960px JPEG；`swipe` 短视频上滑自适应距离与自然抖动、末端驻留防甩、执行后等待大幅缩短；新增 `paste_text`（写剪贴板 → 长按输入框 → 点粘贴 → 校验/兜底 → 清理本次剪贴板）。详见下文「[4.1.2 新增与改进](#412-新增与改进)」。
 
@@ -47,6 +49,7 @@ LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一
 - [LX 引擎（3.1.0 新增）](#lx-引擎310-新增)
 - [自动更新检测（3.1.0 新增）](#自动更新检测310-新增)
 - [AI 助手修复（3.1.0 新增）](#ai-助手修复310-新增api-key-无效http-401等问题)
+- [4.1.3 修复：远程连接确认后主控端闪退](#413-修复远程连接确认后主控端闪退--秒断)
 - [4.1.2 新增与改进](#412-新增与改进)
 - [4.1.1 新增与改进](#411-新增与改进)
 - [4.0.1 新增与改进](#401-新增与改进)
@@ -258,6 +261,17 @@ linx-api ai ...               # 查看/修改 AI 配置
 - **新增「测试连接」按钮**（在「保存」右边）：不要求先保存，直接用输入框里的服务商 / Base URL / Key 发一次最轻量的 `GET /models` 鉴权请求，状态栏会直接显示「连接成功，API Key 有效（返回 N 个模型）」或「API Key 无效或没有权限（HTTP 401）：…」或「连接失败：…」。
 - **401 / 403 / 余额不足的报错变成能照做的中文提示**：原始报错 JSON 保留在前面，后面追加一行提示（例如「API Key 无效或已过期。请回 AI 首页 →「API 设置」重新粘贴完整的 Key……点「保存」后再点这条消息下方的「重试」」）。
 - **失败消息下方新增「↻ 重试这条」按钮**：改好 Key 或网络恢复后，点一下就重发上一条用户消息，不用重新打字、不用重新上传附件。
+
+---
+
+## 4.1.3 修复：远程连接确认后主控端闪退 / 秒断
+
+完整条目见 [CHANGELOG-4.1.3.md](CHANGELOG-4.1.3.md)。摘要：
+
+- **根因**：Android `NetworkOnMainThreadException`。握手成功后主控端 `showLive()` 在 UI 线程调用 `link.requestSnap()`，`RemoteLink.sendRaw()` 在 UI 线程直接写 socket；点击画面、导航按钮、发送指令、截图按钮同样在 UI 线程写 socket。被控端检测到连接关闭后重置配对码。
+- **主控端修复**：`RemoteLink` 使用独立发送线程 + 队列，所有 `sendRaw` 只入队；写线程按顺序编号、计算 HMAC、写出；关闭时中断写线程并清空队列。
+- **被控端修复**：`RemoteServer` 在 `outLock` 内先写 `OK` 再置 `connected = true`，避免 `frameLoop` 抢在 `OK` 前发出 `A2` 画面帧造成“协议不匹配”断开（LX远程 1.2.2 的 `DedicatedServer` 同步修复）。
+- **版本**：`versionCode 41` / `versionName 4.1.3`；配套 LX远程 1.2.2；完整保留 4.1.2、4.1.1 全部功能。
 
 ---
 
