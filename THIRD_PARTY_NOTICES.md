@@ -35,3 +35,9 @@ LX 终端 3.1.0 新增的自研 Linux 运行引擎 **LXE**（`com.qianshui.linx.
 - 本仓库内含对 Termux 相关源码的修改版本；依据 GPL-3.0，本项目的整体分发应按 GPL-3.0 兼容方式进行，并保留本说明与 `LICENSE`。
 - 如果计划删除或替换 Termux 相关组件后再以其他许可证发布，请自行核对每个组件的许可证文本与原项目声明。
 - `app/src/main/assets/lx/` 下的脚本、`linx-api`、`linx-tapi.c`、`TapiBridge.java` 等为 LX 项目自有实现；Termux:API 官方脚本与二进制受其原始许可证约束。
+
+## Alpine Linux minirootfs（LX 4.0.0 轻量协作终端组件）
+- 文件：`app/src/main/assets/collab/minirootfs-arm64-v8a.pkg`、`minirootfs-armeabi-v7a.pkg`（均为官方 `alpine-minirootfs-3.20.3-*.tar.gz` 原样改名，gzip 压缩 tar）。
+- 来源：https://dl-cdn.alpinelinux.org/alpine/v3.20/releases/
+- 许可：Alpine Linux 及其包含的软件包遵循各自开源许可（如 MIT、GPL-2.0、Apache-2.0 等），详见 https://wiki.alpinelinux.org/wiki/Alpine_Linux:Copyright 与各软件包元数据。
+- 用途：仅作为内置轻量协作终端组件的精简用户态内核资产，按需释放到应用私有目录运行，不修改原始包内容。
