@@ -284,7 +284,8 @@ linx-api ai ...               # 查看/修改 AI 配置
 - **AI 截图更稳**：`captureFrame()` 等待超时后回退到仍在有效期内的最近缓存帧；失败提示明确提示检查被控端录屏授权/无障碍/被控状态；AI 系统提示与工具说明更新。
 - **帧率与清晰度**：LX终端 无 Root `RemoteScreen` 480px/JPEG 40/450ms → **600px/JPEG 55/95ms**，`RemoteServer` 700ms 一帧 → 20ms 轮询最新帧并连接即推首帧；Root 去掉每帧 700ms 等待；LX远程 1.2.5 同步 600px/JPEG 55/95ms，轮询 25ms；两端 socket KeepAlive + 256KB 缓冲。
 - **使用提示**：被控端装好 LX远程 1.2.5 后，先把被控关掉再重新「开启被控」，在系统录屏授权框点「立即开始 / 允许」。
-- **版本**：`versionCode 44` / `versionName 4.1.6`；`RemoteLink` 握手版本 `4.1.6`；配套 LX远程 1.2.5；包名与签名不变；协议格式与界面按钮不变。
+- **紧急修复 AI 远程点击/滑动失效**：LX远程 1.2.4/1.2.5 的 `buildGesture` 漏把首段按住 `StrokeDescription` 加入 `GestureDescription.Builder`，只有续接笔画的手势会被系统直接取消；已补齐首段+续接段+末段停顿，并在连续手势被拒绝时回退单段手势。LX终端 4.1.6 本机无障碍手势同步修正零长度末段路径并加单段回退；AI `remote_control` 的 tap/swipe/nav/gesture 新增被控端 `ACK` 回执，无障碍未开启/系统拒绝会返回真实原因，不再误报“已发送”。
+- **版本**：`versionCode 44` / `versionName 4.1.6`；`RemoteLink` 握手版本 `4.1.6`；配套 LX远程 1.2.5；包名与签名不变；协议兼容且界面按钮不变。
 
 ---
 
