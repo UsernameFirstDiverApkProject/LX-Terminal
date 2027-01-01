@@ -3,7 +3,7 @@
 > 一款面向新旧安卓设备、鸿蒙 2.0 与不同机型的「开箱即用」Linux 终端，内置完整 Linux 环境、Termux 生态兼容层、液态玻璃 UI 与可真正在本机干活的 AI 助手。
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-4.1.11-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-4.1.12-blue">
   <img alt="android" src="https://img.shields.io/badge/Android-5.0%2B%20(API%2021%2B)-3DDC84">
   <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-orange">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-red">
@@ -12,9 +12,11 @@
 
 LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一个界面：它把 **proot + Alpine/Ubuntu 根文件系统、Termux 终端内核、Termux:API 全量兼容桥、root/chroot 真 Linux 环境、快捷指令、扩展键、纯终端模式、代码雨、液态玻璃主题、自定义图片/视频背景，以及带本机工具调用能力的 AI 助手** 全部塞进了一个 APK 里。
 
-当前版本：**4.1.11（versionCode 49）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
+当前版本：**4.1.12（versionCode 50）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
 
 > **签名说明**：自 3.6.1 起改用 LX 自己的新签名证书（SHA-256 `461728a80af58561435fd1e96ce69cf1c318d1245a306f563f85b4410f410474`，DN `CN=LX Terminal, OU=LX Terminal, O=LX, C=CN`）。3.1.0 ~ 3.6.0 使用旧签名证书，更早的 3.0.0 使用另一张早期证书；3.6.1 无法直接覆盖安装 3.0.0 ~ 3.6.0（系统会提示签名不一致，旧版本内置更新校验也会拒绝），请先备份数据并卸载旧版再安装 3.6.2；3.6.1 及之后的版本沿用新证书，可正常覆盖升级。
+
+> **4.1.12 更新**：**运行时行为防火墙（防 AI 误操作 + 防恶意软件 / 自动脚本）**——在 3.3.0 静态防火墙之上新增行为门控与判定：容器 `rm` / `find` / `chmod` / `dd` / `rmdir` / `unlink` / `sh` / `bash` 垫片上报行为事件，识别短时间连续删除、通配符批量删除、递归改权限、循环删除以及操作间隔高度规律（CV < 0.50）的自动脚本；脚本启动前分析正文（循环 + 删除 / 通配符 / 多处删除）；`GuardService` 前台服务（`START_STICKY`，开机 / 更新后自动恢复）定时监测系统进程（有 Root 看全系统，无 Root 退回可见 `/proc`）；无障碍服务监听第三方应用“删除 / 移除 / 清空 / 卸载”按钮的规律性连续点击（20 秒内 5 次以上且规律、或 8 次以上）。命中后弹出统一玻璃风格弹框「LX 防火墙 · 检测到疑似自动操作」，按钮「禁止」/「取消」，14 秒未选默认放行；点「禁止」时有 Root 直接杀死脚本 / 进程 / `am force-stop` 应用，无 Root 容器命令以退出码 126 阻断、第三方应用尝试强停并返回桌面打断，仍无法阻止则弹结果提示用户自行手动处理。解除：`linx-guard unlock I-KNOW-WHAT-IM-DOING` 或 `linx-firewall off`；恢复：`linx-firewall on`；状态：`linx-firewall status`。完整保留 4.1.11 远程续连、4.1.10 粘贴去重与旧机增强、4.1.9 三档滑动策略与悬浮窗缩放等全部功能。配套 **LX远程 1.2.10**。详见 `CHANGELOG-4.1.12.md`。
 
 > **4.1.11 更新**：**远程连接稳固 + 断线自动续连（无需重输配对码）**——修复后台未划掉软件仍“连着连着突然断掉”：心跳从 20 秒改为 2.5 秒双向心跳 + PONG 超时检测（>14 秒判失效）、主控读超时 15 秒、被控读超时 30 秒并新增 28 秒链路看门狗；新增持久续连协议 `HELLO3`/`OK|3`，断线后由 `resumeKey`（HMAC 派生，仅存被控端不存会话密钥）自动后台无限重连（退避 1.2→5 秒），每 25 秒按设备名/型号重新发现换 IP 的被控端，被控端认证后接管半开旧连接；只有主控手动点「断开」、被控端手动停止（`CMD|STOP` / `BYE|STOPPED`）或网络/进程真实中断才结束（主控前台服务 `START_STICKY` + `restore()` 进程重建后自动恢复重连，Root 被控服务进程重建自动重启）；远程面板新增自动重连状态卡与「断开（停止自动重连）」按钮，AI `remote_control` 重连期间提示稍后重试；兼容旧版被控端（无续连能力但正常连接）。配套 **LX远程 1.2.10**。详见 `CHANGELOG-4.1.11.md`。
 
