@@ -3,7 +3,7 @@
 > 一款面向新旧安卓设备、鸿蒙 2.0 与不同机型的「开箱即用」Linux 终端，内置完整 Linux 环境、Termux 生态兼容层、液态玻璃 UI 与可真正在本机干活的 AI 助手。
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-4.1.5-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-4.1.6-blue">
   <img alt="android" src="https://img.shields.io/badge/Android-5.0%2B%20(API%2021%2B)-3DDC84">
   <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-orange">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-red">
@@ -12,9 +12,11 @@
 
 LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一个界面：它把 **proot + Alpine/Ubuntu 根文件系统、Termux 终端内核、Termux:API 全量兼容桥、root/chroot 真 Linux 环境、快捷指令、扩展键、纯终端模式、代码雨、液态玻璃主题、自定义图片/视频背景，以及带本机工具调用能力的 AI 助手** 全部塞进了一个 APK 里。
 
-当前版本：**4.1.5（versionCode 43）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
+当前版本：**4.1.6（versionCode 44）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
 
 > **签名说明**：自 3.6.1 起改用 LX 自己的新签名证书（SHA-256 `461728a80af58561435fd1e96ce69cf1c318d1245a306f563f85b4410f410474`，DN `CN=LX Terminal, OU=LX Terminal, O=LX, C=CN`）。3.1.0 ~ 3.6.0 使用旧签名证书，更早的 3.0.0 使用另一张早期证书；3.6.1 无法直接覆盖安装 3.0.0 ~ 3.6.0（系统会提示签名不一致，旧版本内置更新校验也会拒绝），请先备份数据并卸载旧版再安装 3.6.2；3.6.1 及之后的版本沿用新证书，可正常覆盖升级。
+
+> **4.1.6 修复**：**远程连接后没有画面 / AI 远控截图总失败 + 帧率大幅提升**——根因是被控端（LX远程 1.2.4 无 Root）无障碍截图回调运行在主线程，回调里直接写 socket 触发 `NetworkOnMainThreadException` 又被吞掉，一帧都没发出去；现 LX远程 1.2.5 改用后台截图线程 + 后台发帧，并在开启被控时请求系统录屏授权（MediaProjection，全版本可用、录屏失败自动回退）。主控端 `RemoteSession` 始终缓存最新帧且不再清掉连接瞬间首帧，`RemoteSheet` 打开控制画面立刻显示缓存帧并自动 `SNAP` 重试（2.2 秒无新帧即重发）、独立线程只解码最新帧并显示实时帧率。帧率：录屏采集 480px/450ms → 600px/95ms（约 10 帧/秒），LX终端 无 Root 推帧循环 700ms → 20ms 轮询最新帧，Root 去掉 700ms 等待；配套 **LX远程 1.2.5**。详见下文「[4.1.6 修复](#416-修复远程连接后没有画面--ai-远控截图失败--帧率提升)」。
 
 > **4.1.5 更新**：**实测滑迹手势引擎扩充 + 系统手势推演**——新增 `clear_app`（后台上滑清理应用，83ms）、`swipe_left` / `swipe_right`（内容区向左/向右滑动，200/116ms）、`status_bar`（右下拉打开状态栏，183ms）、`info_panel`（左下拉打开信息栏，166ms）5 组滑迹实测档案；上传的「手势返回」「手势切后台」报告因触摸被系统手势导航消费未采到采样点，按同设备 Android 11 手势导航与实测轨迹推演为 `gesture_back` / `gesture_back_right`、`gesture_home`、`gesture_recents`（底边上滑后末段停顿约 190ms）；AI `swipe` 的 `gesture` / `style` 与 `remote_control action=gesture` 全部接入，无障碍与远控手势新增末段停顿支持；**不新增任何界面按钮**。配套 LX远程 1.2.4。详见下文「[4.1.5 更新](#415-更新手势引擎扩充实测滑迹--系统手势推演)」。
 
@@ -53,6 +55,7 @@ LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一
 - [LX 引擎（3.1.0 新增）](#lx-引擎310-新增)
 - [自动更新检测（3.1.0 新增）](#自动更新检测310-新增)
 - [AI 助手修复（3.1.0 新增）](#ai-助手修复310-新增api-key-无效http-401等问题)
+- [4.1.6 修复：远程画面与帧率](#416-修复远程连接后没有画面--ai-远控截图失败--帧率提升)
 - [4.1.5 更新：手势引擎扩充](#415-更新手势引擎扩充实测滑迹--系统手势推演)
 - [4.1.4 修复：远控连接持久化与 AI 截图不落盘](#414-修复远控连接无法保持后台--关闭面板即断开--ai-截图占本地存储)
 - [4.1.3 修复：远程连接确认后主控端闪退](#413-修复远程连接确认后主控端闪退--秒断)
@@ -267,6 +270,21 @@ linx-api ai ...               # 查看/修改 AI 配置
 - **新增「测试连接」按钮**（在「保存」右边）：不要求先保存，直接用输入框里的服务商 / Base URL / Key 发一次最轻量的 `GET /models` 鉴权请求，状态栏会直接显示「连接成功，API Key 有效（返回 N 个模型）」或「API Key 无效或没有权限（HTTP 401）：…」或「连接失败：…」。
 - **401 / 403 / 余额不足的报错变成能照做的中文提示**：原始报错 JSON 保留在前面，后面追加一行提示（例如「API Key 无效或已过期。请回 AI 首页 →「API 设置」重新粘贴完整的 Key……点「保存」后再点这条消息下方的「重试」」）。
 - **失败消息下方新增「↻ 重试这条」按钮**：改好 Key 或网络恢复后，点一下就重发上一条用户消息，不用重新打字、不用重新上传附件。
+
+---
+
+## 4.1.6 修复：远程连接后没有画面 / AI 远控截图失败 / 帧率提升
+
+完整条目见 [CHANGELOG-4.1.6.md](CHANGELOG-4.1.6.md)。摘要：
+
+- **无画面的根因（LX远程 1.2.4 无 Root）**：无障碍 `takeScreenshot` 的 `onShot` 回调在主线程执行，回调里直接 `sendFrame()` 写 socket，被 Android 主线程网络限制抛出 `NetworkOnMainThreadException` 后吞掉 → 实际从未发出一帧；主控端空白，AI `remote_control action=screenshot` 一直超时。LX远程 1.2.5 已改为后台 `lxr-shot` 线程回调 + 后台 `frameLoop` 统一发帧。
+- **被控端新增录屏主通道**：LX远程 开启被控时弹出系统录屏授权，允许后用 `MediaProjection` 采集（Android 7+ 全版本可用、约 10 帧/秒）；拒绝或失败自动回退无障碍截图 / Root `screencap`，并回报原因。Android 11 以下无 Root 用户必须允许录屏才有画面。
+- **主控端首帧与重试**：`RemoteSession` 始终接收并缓存最近一帧（连接瞬间的首帧不再被丢弃、连接成功不再清空缓存），断开才清空；`RemoteSheet.showLive()` 立刻显示缓存帧并请求最新帧，2.2 秒没新帧自动重发 `SNAP`；被控端录屏画面静止时 `SNAP` 会强制重发当前帧。
+- **渲染链路**：预览 JPEG 用独立解码线程 `linx-frame-decode`，只保留最新待解码帧、丢过期帧，不在网络线程解码；`RGB_565` 预览降低内存；状态栏实时显示“约 X 帧/秒”；修复切换界面时 Bitmap 回收时机。
+- **AI 截图更稳**：`captureFrame()` 等待超时后回退到仍在有效期内的最近缓存帧；失败提示明确提示检查被控端录屏授权/无障碍/被控状态；AI 系统提示与工具说明更新。
+- **帧率与清晰度**：LX终端 无 Root `RemoteScreen` 480px/JPEG 40/450ms → **600px/JPEG 55/95ms**，`RemoteServer` 700ms 一帧 → 20ms 轮询最新帧并连接即推首帧；Root 去掉每帧 700ms 等待；LX远程 1.2.5 同步 600px/JPEG 55/95ms，轮询 25ms；两端 socket KeepAlive + 256KB 缓冲。
+- **使用提示**：被控端装好 LX远程 1.2.5 后，先把被控关掉再重新「开启被控」，在系统录屏授权框点「立即开始 / 允许」。
+- **版本**：`versionCode 44` / `versionName 4.1.6`；`RemoteLink` 握手版本 `4.1.6`；配套 LX远程 1.2.5；包名与签名不变；协议格式与界面按钮不变。
 
 ---
 
