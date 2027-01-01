@@ -3,7 +3,7 @@
 > 一款面向新旧安卓设备、鸿蒙 2.0 与不同机型的「开箱即用」Linux 终端，内置完整 Linux 环境、Termux 生态兼容层、液态玻璃 UI 与可真正在本机干活的 AI 助手。
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-4.1.6-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-4.1.7-blue">
   <img alt="android" src="https://img.shields.io/badge/Android-5.0%2B%20(API%2021%2B)-3DDC84">
   <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-orange">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-red">
@@ -12,9 +12,11 @@
 
 LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一个界面：它把 **proot + Alpine/Ubuntu 根文件系统、Termux 终端内核、Termux:API 全量兼容桥、root/chroot 真 Linux 环境、快捷指令、扩展键、纯终端模式、代码雨、液态玻璃主题、自定义图片/视频背景，以及带本机工具调用能力的 AI 助手** 全部塞进了一个 APK 里。
 
-当前版本：**4.1.6（versionCode 44）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
+当前版本：**4.1.7（versionCode 45）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
 
 > **签名说明**：自 3.6.1 起改用 LX 自己的新签名证书（SHA-256 `461728a80af58561435fd1e96ce69cf1c318d1245a306f563f85b4410f410474`，DN `CN=LX Terminal, OU=LX Terminal, O=LX, C=CN`）。3.1.0 ~ 3.6.0 使用旧签名证书，更早的 3.0.0 使用另一张早期证书；3.6.1 无法直接覆盖安装 3.0.0 ~ 3.6.0（系统会提示签名不一致，旧版本内置更新校验也会拒绝），请先备份数据并卸载旧版再安装 3.6.2；3.6.1 及之后的版本沿用新证书，可正常覆盖升级。
+
+> **4.1.7 更新**：**远程黑屏/AI 远程截图截不到根因修复 + 手势映射纠正 + AI 悬浮窗双击录制 5 秒滑迹 + 剪贴板/长按粘贴/回车发送修复**——录屏像素拷贝改为按 `rowStride` 逐行跳过行尾 padding，修复多机型 `copyPixelsFromBuffer` buffer 容量不足导致录屏通道永远无画面；`gesture_home`（回桌面）/`gesture_recents`（切后台·最近任务）/`recents`（划掉后台卡片）语义彻底分开并把 4.1.4 实测滑迹方向风格全部接回 `swipe(style=...)`；连续双击 AI 悬浮窗 → 3 秒倒计时 → 录制 5 秒手指滑动，生成“滑迹”报告停在对话输入框，补充说明发送后写入跨对话手势记忆，新开对话也能看到；粘贴先点输入框聚焦、不覆盖原文、支持 IME 回车发送，AI 剪贴板清理校验/重试加固。配套 **LX远程 1.2.6**。详见下文「[4.1.7 更新](#417-更新)」及 `CHANGELOG-4.1.7.md`。
 
 > **4.1.6 修复**：**远程连接后没有画面 / AI 远控截图总失败 + 帧率大幅提升**——根因是被控端（LX远程 1.2.4 无 Root）无障碍截图回调运行在主线程，回调里直接写 socket 触发 `NetworkOnMainThreadException` 又被吞掉，一帧都没发出去；现 LX远程 1.2.5 改用后台截图线程 + 后台发帧，并在开启被控时请求系统录屏授权（MediaProjection，全版本可用、录屏失败自动回退）。主控端 `RemoteSession` 始终缓存最新帧且不再清掉连接瞬间首帧，`RemoteSheet` 打开控制画面立刻显示缓存帧并自动 `SNAP` 重试（2.2 秒无新帧即重发）、独立线程只解码最新帧并显示实时帧率。帧率：录屏采集 480px/450ms → 600px/95ms（约 10 帧/秒），LX终端 无 Root 推帧循环 700ms → 20ms 轮询最新帧，Root 去掉 700ms 等待；配套 **LX远程 1.2.5**。详见下文「[4.1.6 修复](#416-修复远程连接后没有画面--ai-远控截图失败--帧率提升)」。
 
