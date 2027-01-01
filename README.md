@@ -3,7 +3,7 @@
 > 一款面向新旧安卓设备、鸿蒙 2.0 与不同机型的「开箱即用」Linux 终端，内置完整 Linux 环境、Termux 生态兼容层、液态玻璃 UI 与可真正在本机干活的 AI 助手。
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-4.1.8-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-4.1.9-blue">
   <img alt="android" src="https://img.shields.io/badge/Android-5.0%2B%20(API%2021%2B)-3DDC84">
   <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-orange">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-red">
@@ -12,9 +12,11 @@
 
 LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一个界面：它把 **proot + Alpine/Ubuntu 根文件系统、Termux 终端内核、Termux:API 全量兼容桥、root/chroot 真 Linux 环境、快捷指令、扩展键、纯终端模式、代码雨、液态玻璃主题、自定义图片/视频背景，以及带本机工具调用能力的 AI 助手** 全部塞进了一个 APK 里。
 
-当前版本：**4.1.8（versionCode 46）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
+当前版本：**4.1.9（versionCode 47）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
 
 > **签名说明**：自 3.6.1 起改用 LX 自己的新签名证书（SHA-256 `461728a80af58561435fd1e96ce69cf1c318d1245a306f563f85b4410f410474`，DN `CN=LX Terminal, OU=LX Terminal, O=LX, C=CN`）。3.1.0 ~ 3.6.0 使用旧签名证书，更早的 3.0.0 使用另一张早期证书；3.6.1 无法直接覆盖安装 3.0.0 ~ 3.6.0（系统会提示签名不一致，旧版本内置更新校验也会拒绝），请先备份数据并卸载旧版再安装 3.6.2；3.6.1 及之后的版本沿用新证书，可正常覆盖升级。
+
+> **4.1.9 更新**：**旧机滑动失效修复（鸿蒙 2.0 / 安卓 9 华为、vivo iQOO 初代安卓 11）+ 一个包内置三档滑动策略 + 悬浮窗缩放/主题/悬浮球改进**——修复 4.1.4 后多段连续手势（`continueStroke`）与重复点路径被旧 ROM 取消导致“点击正常但滑动全废”：滑动前净化路径（降采样、剔除 <1.2px 重复点、微位移 1.2px），内置「最好版·单段净化曲线 / 功能最全版·多段拟人轨迹 / 必兜底版·两点直线」三档并逐级兜底，华为/荣耀与旧 vivo/iQOO 直接走安全链路，AI `swipe` 新增 `tier` 参数并回报实际生效策略；悬浮窗支持长按右下角震动后拖动改宽高、跟随经典/液态玻璃/通透玻璃主题，悬浮球缩到 46dp 且收起后不再跳回旧位置。配套 **LX远程 1.2.8**。详见 `CHANGELOG-4.1.9.md`。
 
 > **4.1.8 更新**：**修复点击点歪/滑动滑不动 + AI 从新旧人类滑迹学习模仿**——`tap/swipe` 同时支持 0~1 归一化坐标与像素坐标（修复 960px 截图坐标被当设备像素导致点歪、`optInt` 把 0~1 截成 0/1 导致滑不动），截图回传尺寸并强制提示换算；无障碍点击/滑动只在 `onCompleted` 算成功，取消自动重试/回退单段手势；新增 `GestureLibrary` 自动解析悬浮窗新录制的滑迹与跨对话手势记忆，`swipe` 默认/`style=learned`/`gesture=learned` 可从真实人类轨迹库按方向或 `query` 匹配并保留曲线、时长、起步/末段驻留，也可按自定义起止点缩放，学习库无匹配时回退旧版 10 份实测档案；新增 `gesture_library` 工具供 AI 查看/匹配滑迹。远程控制同步接入人类滑迹模仿。配套 **LX远程 1.2.7**。详见 `CHANGELOG-4.1.8.md`。
 
