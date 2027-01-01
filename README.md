@@ -3,7 +3,7 @@
 > 一款面向新旧安卓设备、鸿蒙 2.0 与不同机型的「开箱即用」Linux 终端，内置完整 Linux 环境、Termux 生态兼容层、液态玻璃 UI 与可真正在本机干活的 AI 助手。
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-4.1.10-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-4.1.11-blue">
   <img alt="android" src="https://img.shields.io/badge/Android-5.0%2B%20(API%2021%2B)-3DDC84">
   <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-orange">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-red">
@@ -12,9 +12,11 @@
 
 LX 终端（包名 `com.qianshui.linx`）不是套壳终端，也不是只做一个界面：它把 **proot + Alpine/Ubuntu 根文件系统、Termux 终端内核、Termux:API 全量兼容桥、root/chroot 真 Linux 环境、快捷指令、扩展键、纯终端模式、代码雨、液态玻璃主题、自定义图片/视频背景，以及带本机工具调用能力的 AI 助手** 全部塞进了一个 APK 里。
 
-当前版本：**4.1.10（versionCode 48）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
+当前版本：**4.1.11（versionCode 49）**，仅提供 `arm64-v8a` 与 `armeabi-v7a`。
 
 > **签名说明**：自 3.6.1 起改用 LX 自己的新签名证书（SHA-256 `461728a80af58561435fd1e96ce69cf1c318d1245a306f563f85b4410f410474`，DN `CN=LX Terminal, OU=LX Terminal, O=LX, C=CN`）。3.1.0 ~ 3.6.0 使用旧签名证书，更早的 3.0.0 使用另一张早期证书；3.6.1 无法直接覆盖安装 3.0.0 ~ 3.6.0（系统会提示签名不一致，旧版本内置更新校验也会拒绝），请先备份数据并卸载旧版再安装 3.6.2；3.6.1 及之后的版本沿用新证书，可正常覆盖升级。
+
+> **4.1.11 更新**：**远程连接稳固 + 断线自动续连（无需重输配对码）**——修复后台未划掉软件仍“连着连着突然断掉”：心跳从 20 秒改为 2.5 秒双向心跳 + PONG 超时检测（>14 秒判失效）、主控读超时 15 秒、被控读超时 30 秒并新增 28 秒链路看门狗；新增持久续连协议 `HELLO3`/`OK|3`，断线后由 `resumeKey`（HMAC 派生，仅存被控端不存会话密钥）自动后台无限重连（退避 1.2→5 秒），每 25 秒按设备名/型号重新发现换 IP 的被控端，被控端认证后接管半开旧连接；只有主控手动点「断开」、被控端手动停止（`CMD|STOP` / `BYE|STOPPED`）或网络/进程真实中断才结束（主控前台服务 `START_STICKY` + `restore()` 进程重建后自动恢复重连，Root 被控服务进程重建自动重启）；远程面板新增自动重连状态卡与「断开（停止自动重连）」按钮，AI `remote_control` 重连期间提示稍后重试；兼容旧版被控端（无续连能力但正常连接）。配套 **LX远程 1.2.10**。详见 `CHANGELOG-4.1.11.md`。
 
 > **4.1.10 更新**：**粘贴去重防重复 + Android 11 以下旧机自动增强 + 权限体检/自动修复**——`paste_text` 粘贴前先读输入框，已包含目标文本直接跳过，全是重复副本自动合并回 1 份；粘贴后严格校验、每步前复查、点菜单没粘上才补一次 ACTION_PASTE、再失败才追加一次，输入框不可读时不再谎报成功，同一文本 8 秒内冷却防 AI 连续重复调用，长按路径补 1.6px 微位移避免旧 ROM 取消；所有 SDK < 30（Android 10 及以下）自动进入旧机安全滑动链（最好版 → 必兜底版），点击改为 3 次不同微位移重试并新增无障碍节点点击/节点滚动兜底（Android 5/6/7.0 无手势也能点/翻页）；新增 `device_doctor` 工具检查/修复无障碍、悬浮窗、电池白名单、存储、剪贴板残留，有 root 自动补齐权限并重启无障碍，无 root 打开对应系统设置页；旧机首次触摸/粘贴自动自愈。配套 **LX远程 1.2.9**。详见 `CHANGELOG-4.1.10.md`。
 
