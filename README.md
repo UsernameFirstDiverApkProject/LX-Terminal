@@ -1,7 +1,7 @@
 # LX 终端
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-4.2.1-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-4.2.2-blue">
   <img alt="android" src="https://img.shields.io/badge/Android-5.0%2B-3DDC84">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-orange">
   <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-lightgrey">
@@ -9,11 +9,28 @@
 
 LX 终端（`com.qianshui.linx`）是一款面向 Android 的多运行环境终端应用：基于 Termux 终端内核深度定制，集成 **Termux 原生、Alpine、Ubuntu、Linux 原生 chroot** 四种运行环境，内置云端 API 驱动的 AI 助手、手势与自动化工具、LX远程 控制端、后台保活、液态玻璃主题与防格机防火墙。
 
-- 最新正式版：**v4.2.1（versionCode 51）**
+- 最新正式版：**v4.2.2（versionCode 52）**
 - 最低系统：Android 5.0（API 21）；Termux 原生模式需要 Android 7.0（API 24）及以上
 - 架构：`arm64-v8a`、`armeabi-v7a`
 - 开源许可：GPL-3.0（详见 `LICENSE` 与 `THIRD_PARTY_NOTICES.md`）
 - 发布页：https://github.com/UsernameFirstDiverApkProject/LX-Terminal/releases
+
+## v4.2.2 更新内容
+
+### 1. 修复 Termux 原生启动卡在 92%
+- Termux 原生模式改为直接进入交互式 bash 并加载 LX 配置，不再等待 Termux 首次登录的 bootstrap 二阶段 postinst 兜底脚本；安装与配置更新时会移除该兜底脚本并写入二阶段锁，已安装旧版本的 Termux 配置会在升级后自动刷新，无需重新解压 100MB。
+- 修正启动时重复执行体系探测的问题：Termux 原生模式不再执行 `linx-probe` 自检，避免首个提示符前被阻塞；提示符和 `bash-fast` 正常生效。
+- 增加启动看门狗：启动后 18 秒内没有收到可用终端输出时，自动结束卡死的进程并展示完整启动失败日志（日志包含进程状态、终端输出、环境自查与连续失败次数），不再无限停在 92%。
+
+### 2. 连续启动失败自动降级
+- 记录每个运行环境的连续启动失败次数（包含退出应用重新进入、点击重新启动等每一次重启，数据持久化保存）；成功进入终端后自动清零。
+- 同一环境连续 5 次启动未成功后，下一次启动自动切换到下一档兼容环境：**Termux 原生 → 全兼容模式（Alpine 3.20）→ 进阶模式（Ubuntu 22.04）→ Linux 模式**。
+- 每次切换前会给出提示；目标环境未安装时自动弹出安装流程。每种模式启动失败仍然沿用原有启动失败弹层与独立错误日志，日志会显示当前连续失败次数和下一次将切换到的环境；Linux 模式为降级链末端，但同样保留独立日志。
+- 手动切换运行环境会重置目标环境的失败计数，不影响用户主动选择。
+
+### 3. 弹层与启动体验
+- 启动失败弹层维持动态高度：内容少时贴合内容、内容多时按屏幕可用高度展示，错误日志区域随窗口内容自适应并可在窗口内自由上下滑动查看、长按复制。
+- 升级后自动刷新 Termux 启动配置（`CONFIG_VERSION` 随版本更新），修复旧版本安装目录遗留的启动阻塞配置。
 
 ## v4.2.1 更新内容
 
@@ -89,7 +106,7 @@ LX 终端（`com.qianshui.linx`）是一款面向 Android 的多运行环境终�
 
 ## 安装
 
-1. 在 [Releases](https://github.com/UsernameFirstDiverApkProject/LX-Terminal/releases) 下载最新 `LX-Terminal-4.2.1.apk` 与 `LX-Terminal-4.2.1-source.zip`。
+1. 在 [Releases](https://github.com/UsernameFirstDiverApkProject/LX-Terminal/releases) 下载最新 `LX-Terminal-4.2.2.apk` 与 `LX-Terminal-4.2.2-source.zip`。
 2. 核对 Release 页给出的 SHA-256。
 3. 允许「安装未知来源应用」后安装；首次启动按引导授予存储等必要权限。
 4. 首次进入 Termux 原生模式会自动解压运行环境（约 100MB，仅一次）；Alpine / Ubuntu 在首次切换时解压。
