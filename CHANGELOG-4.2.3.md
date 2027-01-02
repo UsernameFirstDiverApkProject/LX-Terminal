@@ -1,4 +1,4 @@
-# Lx TMADUCERS 4.2.3（versionCode 53）
+# Lx T-Maducers 4.2.3（versionCode 53）
 
 发布日期：2027-01-02
 
@@ -17,4 +17,4 @@
 - 最低 Android 5.0（API 21）；Termux 原生模式需 Android 7.0（API 24）及以上。
 
 ## 名称
-- 应用显示名称更新为 **Lx TMADUCERS**（T·M·A·D·U·C·E·R·S：Termux · Multi-mode · Android · Developer · Unix · Cyber · Engine · Remote · Shell）。
+- 应用显示名称更新为 **Lx T-Maducers**（T·M·A·D·U·C·E·R·S：Terminal 终端 · Mobile 移动端 · AI Assistant AI 助手 · Device & Diagnostics 设备与自检 · UI & User Experience 界面与交互 · Client/Console/Command 客户端/控制台/命令 · Engine/Environment 多环境引擎 · Remote & Root 远程与 Root · Security/Scan/System 安全/扫描/系统）。

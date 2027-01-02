@@ -1,4 +1,4 @@
-# Lx TMADUCERS
+# Lx T-Maducers
 
 <p>
   <img alt="version" src="https://img.shields.io/badge/version-4.2.3-blue">
@@ -7,7 +7,7 @@
   <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-lightgrey">
 </p>
 
-Lx TMADUCERS（`com.qianshui.linx`）是一款面向 Android 的多运行环境终端应用：基于 Termux 终端内核深度定制，集成 **Termux 原生、Alpine、Ubuntu、Linux 原生 chroot** 四种运行环境，内置云端 API 驱动的 AI 助手、手势与自动化工具、LX远程 控制端、后台保活、液态玻璃主题与防格机防火墙。
+Lx T-Maducers（`com.qianshui.linx`）是一款面向 Android 的多运行环境终端应用：基于 Termux 终端内核深度定制，集成 **Termux 原生、Alpine、Ubuntu、Linux 原生 chroot** 四种运行环境，内置云端 API 驱动的 AI 助手、手势与自动化工具、LX远程 控制端、后台保活、液态玻璃主题与防格机防火墙。
 
 - 最新正式版：**v4.2.3（versionCode 53）**
 - 最低系统：Android 5.0（API 21）；Termux 原生模式需要 Android 7.0（API 24）及以上
@@ -28,7 +28,7 @@ Lx TMADUCERS（`com.qianshui.linx`）是一款面向 Android 的多运行环境�
 - 新增启动阶段诊断跟踪（子进程、控制终端、切目录、exec 等阶段），启动异常时可据此定位卡点。
 
 ### 3. 应用名称与体验
-- 应用显示名称更新为 **Lx TMADUCERS**（T·M·A·D·U·C·E·R·S：Termux · Multi-mode · Android · Developer · Unix · Cyber · Engine · Remote · Shell）。
+- 应用显示名称更新为 **Lx T-Maducers**（T·M·A·D·U·C·E·R·S：Terminal 终端 · Mobile 移动端 · AI Assistant AI 助手 · Device & Diagnostics 设备与自检 · UI & User Experience 界面与交互 · Client/Console/Command 客户端/控制台/命令 · Engine/Environment 多环境引擎 · Remote & Root 远程与 Root · Security/Scan/System 安全/扫描/系统）。
 
 ## v4.2.2 更新内容
 
