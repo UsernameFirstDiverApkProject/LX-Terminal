@@ -1,6 +1,6 @@
 # 第三方组件与许可说明
 
-LX 终端（`com.qianshui.linx`）在实现过程中移植、集成了以下开源项目/组件，相关权利归各自作者所有。发布或二次分发时请同时遵守下列许可证：
+Lx TMADUCERS（`com.qianshui.linx`）在实现过程中移植、集成了以下开源项目/组件，相关权利归各自作者所有。发布或二次分发时请同时遵守下列许可证：
 
 | 组件 | 用途 | 许可证（以原项目为准） | 说明 |
 | --- | --- | --- | --- |
@@ -10,18 +10,18 @@ LX 终端（`com.qianshui.linx`）在实现过程中移植、集成了以下开�
 | Alpine Linux | 兼容模式根文件系统（Alpine 3.20，`rootfs-*.pkg`） | 各软件包各自许可证（以 GPL/MIT/BSD 等为主） | 仅作为运行环境随包分发 |
 | Ubuntu 22.04 | 进阶模式根文件系统（`ubuntu-*.pkg`） | 各软件包各自许可证 | 仅作为运行环境随包分发 |
 | Android Open Source Project | Android SDK / 系统 API | Apache-2.0 | 平台依赖 |
-| [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) | **仅架构思路参考**（LX 引擎 LXE） | AGPL-3.0（原项目） | 见下方「架构思路参考」：未复制任何源代码，LX 引擎全部为原创实现，LX 终端整体仍按 GPL-3.0 发布 |
+| [DSH Go](https://github.com/ccch1mneyyy/dsh-Go) | **仅架构思路参考**（LX 引擎 LXE） | AGPL-3.0（原项目） | 见下方「架构思路参考」：未复制任何源代码，LX 引擎全部为原创实现，Lx TMADUCERS整体仍按 GPL-3.0 发布 |
 
 ## 架构思路参考（未复制代码）
 
-LX 终端自研 Linux 运行引擎 **LXE**（`com.qianshui.linx.engine` 包）在**架构层面**参考了开源项目 [DSH Go](https://github.com/ccch1mneyyy/dsh-Go)（许可证 AGPL-3.0）公开介绍的设计思路，包括：
+Lx TMADUCERS自研 Linux 运行引擎 **LXE**（`com.qianshui.linx.engine` 包）在**架构层面**参考了开源项目 [DSH Go](https://github.com/ccch1mneyyy/dsh-Go)（许可证 AGPL-3.0）公开介绍的设计思路，包括：
 
 - 多档启动策略 + 启动自检（探测可用参数组合并缓存结果）；
 - 连续失败自动进入「安全模式」（保守参数优先）；
 - 运行资产清单（manifest，含字节数与 SHA-256）校验；
 - 本地插件包导入与挂载（插件包声明清单 + 可执行目录 + 环境钩子）。
 
-**LXE 没有复制、改写或翻译 DSH Go 的任何源代码、脚本或资源文件**；上述仅为不受版权保护的思想、架构与流程层面借鉴。依据 AGPL-3.0 的传染性规则，仅借鉴架构思路不构成衍生作品，因此 LX 终端继续保持 **GPL-3.0** 发布，特此向 DSH Go 作者致谢。
+**LXE 没有复制、改写或翻译 DSH Go 的任何源代码、脚本或资源文件**；上述仅为不受版权保护的思想、架构与流程层面借鉴。依据 AGPL-3.0 的传染性规则，仅借鉴架构思路不构成衍生作品，因此 Lx TMADUCERS继续保持 **GPL-3.0** 发布，特此向 DSH Go 作者致谢。
 
 ### 记忆与玻璃绘制思路
 

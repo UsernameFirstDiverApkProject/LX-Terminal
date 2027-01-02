@@ -1,19 +1,34 @@
-# LX 终端
+# Lx TMADUCERS
 
 <p>
-  <img alt="version" src="https://img.shields.io/badge/version-4.2.2-blue">
+  <img alt="version" src="https://img.shields.io/badge/version-4.2.3-blue">
   <img alt="android" src="https://img.shields.io/badge/Android-5.0%2B-3DDC84">
   <img alt="license" src="https://img.shields.io/badge/license-GPL--3.0-orange">
   <img alt="abi" src="https://img.shields.io/badge/ABI-arm64--v8a%20%7C%20armeabi--v7a-lightgrey">
 </p>
 
-LX 终端（`com.qianshui.linx`）是一款面向 Android 的多运行环境终端应用：基于 Termux 终端内核深度定制，集成 **Termux 原生、Alpine、Ubuntu、Linux 原生 chroot** 四种运行环境，内置云端 API 驱动的 AI 助手、手势与自动化工具、LX远程 控制端、后台保活、液态玻璃主题与防格机防火墙。
+Lx TMADUCERS（`com.qianshui.linx`）是一款面向 Android 的多运行环境终端应用：基于 Termux 终端内核深度定制，集成 **Termux 原生、Alpine、Ubuntu、Linux 原生 chroot** 四种运行环境，内置云端 API 驱动的 AI 助手、手势与自动化工具、LX远程 控制端、后台保活、液态玻璃主题与防格机防火墙。
 
-- 最新正式版：**v4.2.2（versionCode 52）**
+- 最新正式版：**v4.2.3（versionCode 53）**
 - 最低系统：Android 5.0（API 21）；Termux 原生模式需要 Android 7.0（API 24）及以上
 - 架构：`arm64-v8a`、`armeabi-v7a`
 - 开源许可：GPL-3.0（详见 `LICENSE` 与 `THIRD_PARTY_NOTICES.md`）
 - 发布页：https://github.com/UsernameFirstDiverApkProject/LX-Terminal/releases
+
+## v4.2.3 更新内容
+
+### 1. 修复 Termux 原生模式启动无输出（退出码 -3）
+- 修复路径映射桥库初始化过早导致的兼容层失效：桥库改为在环境变量就绪后惰性初始化，并在每次启动时通过真实前缀路径加载配置，Termux 原生模式可正常输出提示符。
+- 修复 Android FORTIFY 编译优化下 `__open_2` / `__openat_2` 包装函数递归调用自身导致的启动挂起：库内改为直接完成路径映射并调用真实系统函数，解决进程存活但终端始终无输出的问题。
+- 修正交互式 bash 的参数顺序（`--rcfile` 先于 `-i`），补齐子进程控制终端设置，启动环境变量、`HOME`、`PREFIX` 与提示符统一使用真实路径和 `lx@linx` 标识。
+- 升级后自动刷新 Termux 启动配置（`CONFIG_VERSION` 随版本更新），无需重新解压；此前连续 5 次失败自动降级链路与各模式独立日志保持不变。
+
+### 2. 启动失败弹层不再混入无关日志
+- 启动失败弹层只展示真正的启动失败记录，不再把 AI 工具调用等无关历史失败日志滚动进弹层，避免泄露本机命令与凭据信息。
+- 新增启动阶段诊断跟踪（子进程、控制终端、切目录、exec 等阶段），启动异常时可据此定位卡点。
+
+### 3. 应用名称与体验
+- 应用显示名称更新为 **Lx TMADUCERS**（T·M·A·D·U·C·E·R·S：Termux · Multi-mode · Android · Developer · Unix · Cyber · Engine · Remote · Shell）。
 
 ## v4.2.2 更新内容
 
@@ -45,7 +60,7 @@ LX 终端（`com.qianshui.linx`）是一款面向 Android 的多运行环境终�
 - 启动完成前锁定终端输入（触摸、软键盘、硬件键均不接收），避免初始化未完成时直接输入导致报错。
 - 弹层外观统一跟随「经典 / 液态玻璃 / 通透液态玻璃」全局 UI 开关，切换主题后同步重建。
 - 启动等待超过 15 秒会显示「重新启动」按钮；进程异常退出时自动收起进度并展示启动失败弹层。
-- 启动失败弹层改为高度自适应（不写死高度、不残留空白）：上方显示退出码与环境自查，下方利用剩余空间展示完整错误日志（终端输出、环境自查、引擎日志、最近失败记录），可上下自由滑动查看，长按日志可复制；界面同样跟随经典 / 液态玻璃 / 通透液态玻璃开关。
+- 启动失败弹层改为高度自适应（不写死高度、不残留空白）：上方显示退出码与环境自查，下方利用剩余空间展示完整错误日志（终端输出、环境自查、引擎日志、最近启动失败与启动诊断），可上下自由滑动查看，长按日志可复制；界面同样跟随经典 / 液态玻璃 / 通透液态玻璃开关。
 - 首次启动异常会自动重试一次；首次安装 Termux 只解压 Termux bootstrap，不再连带解压 proot 与 Alpine，并对解压链接回退复制、配置写入重试、路径桥多路提取做了加固，提升首次解压启动成功率。
 
 ### 3. AI 自动切换运行模式
@@ -106,7 +121,7 @@ LX 终端（`com.qianshui.linx`）是一款面向 Android 的多运行环境终�
 
 ## 安装
 
-1. 在 [Releases](https://github.com/UsernameFirstDiverApkProject/LX-Terminal/releases) 下载最新 `LX-Terminal-4.2.2.apk` 与 `LX-Terminal-4.2.2-source.zip`。
+1. 在 [Releases](https://github.com/UsernameFirstDiverApkProject/LX-Terminal/releases) 下载最新 `LX-Terminal-4.2.3.apk` 与 `LX-Terminal-4.2.3-source.zip`。
 2. 核对 Release 页给出的 SHA-256。
 3. 允许「安装未知来源应用」后安装；首次启动按引导授予存储等必要权限。
 4. 首次进入 Termux 原生模式会自动解压运行环境（约 100MB，仅一次）；Alpine / Ubuntu 在首次切换时解压。
